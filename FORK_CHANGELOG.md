@@ -32,6 +32,7 @@ File lưu log đơn giản để theo dõi:
 - **Xóa:** Tính năng Social Post Capture (`components/bookmark/SavedSocialPost.tsx`, `SocialMediaGallery.tsx`, `useSavedImage.ts`, `components/sheet/SocialCaptureSheet.tsx`, `lib/social-post*`, `lib/saved-social-post*`, `lib/shown-saved-posts.ts`, `lib/sns-schema*`) và dọn các hook/UI liên quan trong `app/_layout.tsx`, `BookmarkItem.tsx`, `BookmarkEditorSheet.tsx`, `SaveSharedLinkSheet.tsx`, `ShareImageSheet.tsx`, `SettingsSheetPreferences.tsx`, `lib/quick-share.ts`, `lib/bookmark-preview*`, `lib/nori-data.ts`, `states/bookmarks.ts`, `states/settings.ts`.
 - **Xóa:** Trang Changelog và link sản phẩm/donate của app gốc (`lib/changelog*`, `lib/product-links.ts`, `components/sheet/SettingsSheetChangelog.tsx`) và tinh gọn `SettingsSheetAbout.tsx`, `SettingsSheet.tsx`.
 - **Sửa:** Đổi tên app thành **SiteDock** (`app.config.ts`, `package.json`, `SettingsSheetAbout.tsx`, `ShareImageSheet.tsx`, `useSettingsSheetActions.ts`).
+- **Sửa:** Thay toàn bộ bộ icon/splash của app (`assets/images/icon.png`, `adaptive-icon.png`, `monochrome-icon.png`, `splash-icon.png`) từ logo `.icns` mới và cập nhật `adaptiveIcon.backgroundColor` thành `#141414` trong `app.config.ts`.
 
 <!--
 Mẫu ghi log theo ngày:
