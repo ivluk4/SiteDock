@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useReducer } from 'react'
 import { View } from 'react-native'
 import { Image } from 'expo-image'
 import { AppIcon } from '@/components/common/AppIcon'
@@ -8,6 +8,8 @@ import { getRuntimeFaviconCandidates } from '@/lib/bookmark'
 import { settings$ } from '@/states/settings'
 import adaptiveIcon from '@/assets/images/adaptive-icon.png'
 
+const failedFaviconUrls = new Set<string>()
+
 export const Favicon: React.FC<{
   iconUrl?: string
   pageUrl?: string
@@ -15,13 +17,29 @@ export const Favicon: React.FC<{
   iconSize: number
   fallbackIconSize?: number
   wrapperClassName?: string
-}> = ({ iconUrl, pageUrl, slotSize, iconSize, fallbackIconSize = 14, wrapperClassName }) => {
+  showFavicon?: boolean
+  fallbackColor?: string
+}> = ({
+  iconUrl,
+  pageUrl,
+  slotSize,
+  iconSize,
+  fallbackIconSize = 14,
+  wrapperClassName,
+  showFavicon: showFaviconProp,
+  fallbackColor,
+}) => {
   const themeColors = useThemeColors()
-  const showFavicon = useValue(settings$.showFavicon)
+  const subscribedShowFavicon = useValue(settings$.showFavicon)
+  const showFavicon = showFaviconProp ?? subscribedShowFavicon
   const candidates = useMemo(() => getRuntimeFaviconCandidates(pageUrl, iconUrl), [pageUrl, iconUrl])
-  const [failedUrls, setFailedUrls] = useState<Set<string>>(() => new Set())
+  const [errorVersion, bumpErrorVersion] = useReducer((count: number) => count + 1, 0)
 
-  const activeUrl = candidates.find((candidate) => !failedUrls.has(candidate))
+  const activeUrl = useMemo(
+    () => candidates.find((candidate) => !failedFaviconUrls.has(candidate)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [candidates, errorVersion],
+  )
   const className = showFavicon === false
     ? 'items-center justify-center overflow-hidden'
     : wrapperClassName || 'items-center justify-center overflow-hidden rounded-lg bg-black/[0.04] dark:bg-white/[0.08]'
@@ -40,18 +58,17 @@ export const Favicon: React.FC<{
       ) : activeUrl ? (
         <Image
           source={activeUrl}
+          recyclingKey={activeUrl}
+          cachePolicy="memory-disk"
           style={{ width: iconSize, height: iconSize }}
           contentFit="contain"
           onError={() => {
-            setFailedUrls((current) => {
-              const next = new Set(current)
-              next.add(activeUrl)
-              return next
-            })
+            failedFaviconUrls.add(activeUrl)
+            bumpErrorVersion()
           }}
         />
       ) : (
-        <AppIcon name="language" color={themeColors.contentSubtle} size={fallbackIconSize} />
+        <AppIcon name="language" color={fallbackColor ?? themeColors.contentSubtle} size={fallbackIconSize} />
       )}
     </View>
   )

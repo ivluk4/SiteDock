@@ -12,14 +12,13 @@ import { showSnackbar, ui$ } from '@/states/ui'
 import { useThemeColors } from '@/lib/theme'
 import { openBookmark as openBookmarkAction } from '@/lib/open-bookmark'
 import { showToast } from '@/lib/toast'
-import { getNote, getTags } from '@/lib/nori-data'
+import { getNote } from '@/lib/nori-data'
 import { SCREEN_TOP_OFFSET } from '@/lib/layout'
 import { ActionSnackbar } from '@/components/common/ActionSnackbar'
 import {
   DrawerBookmarkResults,
   DrawerFilterChips,
   DrawerHeader,
-  DrawerTagChips,
 } from '@/components/drawer/AllBookmarksDrawerParts'
 
 type SortType = 'newest' | 'oldest' | 'az' | 'za'
@@ -32,7 +31,6 @@ export function AllBookmarksDrawer() {
   const filterListId = useValue(ui$.drawerFilterListId)
   const [searchQuery, setSearchQuery] = useState('')
   const [sortType, setSortType] = useState<SortType>('newest')
-  const [filterTags, setFilterTags] = useState<string[]>([])
   const [rendered, setRendered] = useState(drawerOpen)
   const scrollOffset = useSharedValue(0)
   const touchStartY = useSharedValue(0)
@@ -66,7 +64,6 @@ export function AllBookmarksDrawer() {
         }
       })
       setSearchQuery('')
-      setFilterTags([])
     }
   }, [drawerOpen, drawerTranslateY, scrollOffset, closedTranslateY, windowHeight])
 
@@ -150,7 +147,7 @@ export function AllBookmarksDrawer() {
       icon: bookmark.icon || '',
       listId: bookmark.listId,
       previewSource: previewSourceOverride(bookmark.json.previewSource),
-      tags: getTags(bookmark),
+      tags: [],
       note: getNote(bookmark),
     })
   }, [])
@@ -197,8 +194,6 @@ export function AllBookmarksDrawer() {
     setSortType,
     filterListId,
     setFilterListId,
-    filterTags,
-    setFilterTags,
     themeColors,
     closeDrawerWithAnimation,
     closeDrawerGesture,
@@ -226,7 +221,6 @@ export function AllBookmarksDrawer() {
           <View className="flex-1" style={{ paddingTop: insets.top + SCREEN_TOP_OFFSET }}>
             <DrawerHeader drawer={drawerParts} />
             <DrawerFilterChips drawer={drawerParts} />
-            <DrawerTagChips drawer={drawerParts} />
             <DrawerBookmarkResults drawer={drawerParts} />
             {drawerOpen ? <ActionSnackbar /> : null}
           </View>

@@ -189,20 +189,6 @@ export const BookmarkTile = memo(({
 
   return (
     <View className="w-full">
-      {preview && !previewHeight && tags.length > 0 ? (
-        // Rises off the tile's top edge, on the side away from the note, so its bottom corners stay square.
-        <View
-          className="max-w-[70%] flex-row items-center gap-1.5 self-end rounded-xl bg-muted px-3 py-1.5"
-          style={{ marginRight: 16, borderBottomLeftRadius: 0, borderBottomRightRadius: 0 }}
-        >
-          <AppIcon name="sell" size={16} color={themeColors.contentSecondary} />
-          {/* Commas, not the middle dot that page titles often use as a separator. */}
-          <NoriText className="shrink text-xs text-content-muted" numberOfLines={1}>
-            {tags.slice(0, MAX_TILE_TAGS).join(', ')}
-            {tags.length > MAX_TILE_TAGS ? ` +${tags.length - MAX_TILE_TAGS}` : ''}
-          </NoriText>
-        </View>
-      ) : null}
       <View
         ref={tileRef}
         collapsable={false}

@@ -19,7 +19,7 @@ import { loadBookmarkPreview, previewSource, shownPreview, type BookmarkPreview 
 import { previewKey } from '@/lib/bookmark-preview-types'
 import { getImageRatio } from '@/lib/preview-layout'
 import { hasPlaceholderTitle } from '@/lib/bookmark-title'
-import { getNote, getTags } from '@/lib/nori-data'
+import { getNote } from '@/lib/nori-data'
 import { ColorSchemeOverride, useAppColorScheme, useThemeColors } from '@/lib/theme'
 import { accentVariables, normalizeAccent } from '@/lib/accent'
 import { systemPalette$ } from '@/lib/system-palette'
@@ -128,11 +128,10 @@ function PageCard({ bookmark, onReady }: { bookmark: ShareImageState; onReady: (
 }
 
 /** What gets captured: the bookmark as a card, with its note and tags, signed with Nori's mark. */
-function ShareCard({ bookmark, onReady, includeNote, includeTags, scheme, still }: {
+function ShareCard({ bookmark, onReady, includeNote, scheme, still }: {
   bookmark: ShareImageState
   onReady: () => void
   includeNote: boolean
-  includeTags: boolean
   // Set by ThemedCard; `dark:` classes would follow the app instead, so the card picks by this.
   scheme: CardScheme
   // While capturing: what is a button on screen is drawn as a label in the picture.
@@ -140,7 +139,6 @@ function ShareCard({ bookmark, onReady, includeNote, includeTags, scheme, still 
 }) {
   const themeColors = useThemeColors()
   const note = includeNote ? getNote(bookmark) : ''
-  const tags = includeTags ? getTags(bookmark) : []
 
   return (
     <View className="gap-3 bg-canvas p-5" style={{ width: CARD_WIDTH }}>
@@ -151,15 +149,6 @@ function ShareCard({ bookmark, onReady, includeNote, includeTags, scheme, still 
         <View className={`flex-row gap-2 rounded-2xl px-4 py-3 ${scheme === 'dark' ? 'bg-accent-950/40' : 'bg-accent-100'}`}>
           <AppIcon name="edit-note" size={18} color={themeColors.contentSecondary} />
           <NoriText className={`flex-1 text-sm ${scheme === 'dark' ? 'text-accent-100' : 'text-accent-900'}`}>{note}</NoriText>
-        </View>
-      ) : null}
-      {tags.length ? (
-        <View className="flex-row flex-wrap gap-1.5">
-          {tags.map((tag) => (
-            <View key={tag} className="rounded-full bg-muted px-2.5 py-1">
-              <NoriText className="text-xs text-content-muted">#{tag}</NoriText>
-            </View>
-          ))}
         </View>
       ) : null}
       <View className="items-end px-1">
@@ -248,16 +237,13 @@ export function ShareImageSheet() {
   const [capturing, setCapturing] = useState(false)
   const appScheme = useAppColorScheme()
   const [scheme, setScheme] = useState<CardScheme>(appScheme)
-  // A note is often written for oneself, so it goes in only when asked for; tags are less personal.
   const [includeNote, setIncludeNote] = useState(false)
-  const [includeTags, setIncludeTags] = useState(true)
   // Stable, so the card's effects do not run again on every render.
   const markReady = useRef(() => setReady(true)).current
 
   useEffect(() => {
     setReady(false)
     setIncludeNote(false)
-    setIncludeTags(true)
     setScheme(appScheme)
     scrollOffset.value = 0
     if (!bookmark) return
@@ -269,7 +255,6 @@ export function ShareImageSheet() {
 
   const close = () => ui$.shareImage.set(null)
   const hasNote = bookmark ? Boolean(getNote(bookmark)) : false
-  const hasTags = bookmark ? getTags(bookmark).length > 0 : false
 
   // Draws the card still, captures it, and puts the live card back.
   const capture = async <R extends 'tmpfile' | 'base64'>(result: R) => {
@@ -350,7 +335,7 @@ export function ShareImageSheet() {
             <View className="overflow-hidden rounded-2xl border border-line">
               <ThemedCard scheme={scheme}>
                 <View ref={cardRef} collapsable={false}>
-                  <ShareCard bookmark={bookmark} onReady={markReady} includeNote={includeNote} includeTags={includeTags} scheme={scheme} still={capturing} />
+                  <ShareCard bookmark={bookmark} onReady={markReady} includeNote={includeNote} scheme={scheme} still={capturing} />
                 </View>
               </ThemedCard>
             </View>
@@ -360,9 +345,8 @@ export function ShareImageSheet() {
               <SchemeSwatch scheme="light" label={t('settings.experience.light')} selected={scheme === 'light'} onPress={() => setScheme('light')} />
               <SchemeSwatch scheme="dark" label={t('settings.experience.dark')} selected={scheme === 'dark'} onPress={() => setScheme('dark')} />
             </View>
-            {hasNote || hasTags ? <View className="mx-1 h-6 w-px bg-line" /> : null}
+            {hasNote ? <View className="mx-1 h-6 w-px bg-line" /> : null}
             {hasNote ? <OptionChip icon="edit-note" label={t('bookmarks.shareImageNote')} selected={includeNote} onPress={() => setIncludeNote(!includeNote)} /> : null}
-            {hasTags ? <OptionChip icon="sell" label={t('bookmarks.tags')} selected={includeTags} onPress={() => setIncludeTags(!includeTags)} /> : null}
           </View>
           <View className="flex-row gap-2">
             <Pressable

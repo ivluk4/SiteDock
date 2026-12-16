@@ -11,7 +11,7 @@ import { showSnackbar, ui$ } from '@/states/ui'
 import { useThemeColors } from '@/lib/theme'
 import { openBookmark as openBookmarkAction } from '@/lib/open-bookmark'
 import { showToast } from '@/lib/toast'
-import { getNote, getTags, getVisibleLists } from '@/lib/nori-data'
+import { getNote, getVisibleLists } from '@/lib/nori-data'
 import { previewSourceOverride } from '@/lib/bookmark-preview-types'
 import { SCREEN_TOP_OFFSET } from '@/lib/layout'
 import { ActionSnackbar } from '@/components/common/ActionSnackbar'
@@ -20,7 +20,6 @@ import {
   DrawerBookmarkResults,
   DrawerFilterChips,
   DrawerHeader,
-  DrawerTagChips,
   type DrawerPartsState,
 } from '@/components/drawer/AllBookmarksDrawerParts'
 
@@ -42,7 +41,6 @@ export function HomeBookmarksView({
   const filterListId = useValue(ui$.drawerFilterListId)
   const [searchQuery, setSearchQuery] = useState('')
   const [sortType, setSortType] = useState<SortType>('newest')
-  const [filterTags, setFilterTags] = useState<string[]>([])
   const toolbarResetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useEffect(() => {
@@ -95,7 +93,7 @@ export function HomeBookmarksView({
       icon: bookmark.icon || '',
       listId: bookmark.listId,
       previewSource: previewSourceOverride(bookmark.json.previewSource),
-      tags: getTags(bookmark),
+      tags: [],
       note: getNote(bookmark),
     })
   }, [])
@@ -139,8 +137,6 @@ export function HomeBookmarksView({
     setSortType,
     filterListId,
     setFilterListId,
-    filterTags,
-    setFilterTags,
     themeColors,
     bottomPadding: insets.bottom + 96,
     onOpen: handleOpenBookmark,
@@ -155,7 +151,6 @@ export function HomeBookmarksView({
       <View className="flex-1" style={{ paddingTop: insets.top + SCREEN_TOP_OFFSET }}>
         <DrawerHeader drawer={drawerParts} />
         <DrawerFilterChips drawer={drawerParts} />
-        <DrawerTagChips drawer={drawerParts} />
         <DrawerBookmarkResults drawer={drawerParts} />
       </View>
 

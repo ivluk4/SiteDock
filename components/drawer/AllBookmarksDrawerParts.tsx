@@ -9,6 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useValue } from '@legendapp/state/react'
 import { bookmarks$, type BookmarkRecord } from '@/states/bookmarks'
 import { lists$ } from '@/states/lists'
+import { settings$ } from '@/states/settings'
 import { type NouMenuItem, NouMenu } from '@/components/menu/NouMenu'
 import { ManageRow } from '@/components/common/Common'
 import { shareBookmarkImage, ui$ } from '@/states/ui'
@@ -16,7 +17,7 @@ import { BookmarkActionsMenu } from '@/components/bookmark/BookmarkActionsMenu'
 import { Favicon } from '@/components/bookmark/Favicon'
 import { ListChip } from '@/components/list/ListChip'
 import { type ThemeColors } from '@/lib/theme'
-import { getAllTags, getLiveBookmarks, getNote, getTags, getVisibleLists } from '@/lib/nori-data'
+import { getLiveBookmarks, getNote, getVisibleLists } from '@/lib/nori-data'
 
 const getCreatedAtMs = (value?: string) => {
   const parsed = value ? Date.parse(value) : Number.NaN
@@ -30,7 +31,6 @@ interface SearchEntry {
   listId: string
   titleLower: string
   urlLower: string
-  tagsLower: string[]
   noteLower: string
   createdAtMs: number
 }
@@ -42,8 +42,6 @@ export interface DrawerPartsState {
   setSortType: (value: SortType) => void
   filterListId: string
   setFilterListId: (value: string) => void
-  filterTags: string[]
-  setFilterTags: (value: string[]) => void
   themeColors: ThemeColors
   bottomPadding?: number
   closeDrawerWithAnimation?: () => void
@@ -58,7 +56,27 @@ export interface DrawerPartsState {
   onDelete: (bookmark: BookmarkRecord) => void
 }
 
-const BookmarkItem = memo(({ bookmark, drawer }: { bookmark: BookmarkRecord; drawer: DrawerPartsState }) => (
+const BookmarkItem = memo(({
+  bookmark,
+  showFavicon,
+  iconMutedColor,
+  iconSubtleColor,
+  onOpen,
+  onEdit,
+  onCopyUrl,
+  onShare,
+  onDelete,
+}: {
+  bookmark: BookmarkRecord
+  showFavicon: boolean
+  iconMutedColor: string
+  iconSubtleColor: string
+  onOpen: (bookmark: BookmarkRecord) => void
+  onEdit: (bookmark: BookmarkRecord) => void
+  onCopyUrl: (bookmark: BookmarkRecord) => void
+  onShare: (bookmark: BookmarkRecord) => void
+  onDelete: (bookmark: BookmarkRecord) => void
+}) => (
   <ManageRow
     title={bookmark.title}
     subtitle={bookmark.url}
@@ -69,20 +87,22 @@ const BookmarkItem = memo(({ bookmark, drawer }: { bookmark: BookmarkRecord; dra
         slotSize={40}
         iconSize={24}
         fallbackIconSize={16}
+        showFavicon={showFavicon}
+        fallbackColor={iconSubtleColor}
         wrapperClassName="items-center justify-center overflow-hidden rounded-xl bg-muted"
       />
     }
-    onPress={() => drawer.onOpen(bookmark)}
+    onPress={() => onOpen(bookmark)}
     actions={
       <BookmarkActionsMenu
-        onEdit={() => drawer.onEdit(bookmark)}
-        onCopyUrl={() => drawer.onCopyUrl(bookmark)}
-        onShare={() => drawer.onShare(bookmark)}
+        onEdit={() => onEdit(bookmark)}
+        onCopyUrl={() => onCopyUrl(bookmark)}
+        onShare={() => onShare(bookmark)}
         onShareImage={shareBookmarkImage(bookmark)}
-        onDelete={() => drawer.onDelete(bookmark)}
+        onDelete={() => onDelete(bookmark)}
         trigger={
           <View className="h-8 w-8 items-center justify-center rounded-full bg-muted">
-            <AppIcon name="more-vert" size={18} color={drawer.themeColors.contentMuted} />
+            <AppIcon name="more-vert" size={18} color={iconMutedColor} />
           </View>
         }
       />
@@ -192,76 +212,12 @@ export const DrawerFilterChips: React.FC<{ drawer: DrawerPartsState }> = ({ draw
   )
 }
 
-export const DrawerTagChips: React.FC<{ drawer: DrawerPartsState }> = ({ drawer }) => {
-  const bookmarks = useValue(bookmarks$.bookmarks)
-  // Only surface tags that exist within the current list filter — selecting a tag absent
-  // from the filtered list would otherwise (AND logic) always yield an empty result.
-  const tags = useMemo(() => {
-    const live = getLiveBookmarks(bookmarks)
-    const scoped = drawer.filterListId === 'all'
-      ? live
-      : live.filter((bookmark) => bookmark.listId === drawer.filterListId)
-    return getAllTags(scoped)
-  }, [bookmarks, drawer.filterListId])
-
-  // Drop any active tag filters that are no longer available in the current scope.
-  useEffect(() => {
-    const available = new Set(tags.map((tag) => tag.toLowerCase()))
-    const next = drawer.filterTags.filter((tag) => available.has(tag.toLowerCase()))
-    if (next.length !== drawer.filterTags.length) {
-      drawer.setFilterTags(next)
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tags])
-
-  const toggleTag = useCallback((tag: string) => {
-    drawer.setFilterTags(
-      drawer.filterTags.includes(tag)
-        ? drawer.filterTags.filter((item) => item !== tag)
-        : [...drawer.filterTags, tag],
-    )
-  }, [drawer])
-
-  if (tags.length === 0) {
-    return null
-  }
-
-  const tagRow = (
-    <NativeScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2">
-      {tags.map((tag) => {
-        const isActive = drawer.filterTags.includes(tag)
-        return (
-          <Pressable
-            key={tag}
-            onPress={() => toggleTag(tag)}
-            className={`min-h-[32px] py-1.5 flex-row items-center gap-1 rounded-full border px-3.5 ${
-              isActive
-                ? 'border-accent-300 bg-accent-50 dark:border-accent-800/60 dark:bg-accent-950/40'
-                : 'border-line'
-            }`}
-          >
-            <NoriText className={`text-xs font-bold ${isActive ? 'text-accent-500' : 'text-content-subtle'}`}>#</NoriText>
-            <NoriText className={`text-sm font-medium ${isActive ? 'text-accent-700 dark:text-accent-300' : 'text-content-muted'}`}>{tag}</NoriText>
-          </Pressable>
-        )
-      })}
-    </NativeScrollView>
-  )
-
-  return (
-    <View className="mb-6">
-      {drawer.closeDrawerGesture ? (
-        <GestureDetector gesture={drawer.closeDrawerGesture}>{tagRow}</GestureDetector>
-      ) : tagRow}
-    </View>
-  )
-}
-
 export const DrawerBookmarkResults: React.FC<{ drawer: DrawerPartsState }> = ({ drawer }) => {
   const { t } = useTranslation()
   const insets = useSafeAreaInsets()
   const bookmarks = useValue(bookmarks$.bookmarks)
-  // Lowercasing every title, url, tag and note per keystroke is the expensive half of
+  const showFavicon = useValue(settings$.showFavicon)
+  // Lowercasing every title, url and note per keystroke is the expensive half of
   // searching, and none of it depends on the query — so it is done once per
   // bookmark change instead.
   const searchIndex = useMemo<SearchEntry[]>(() => getLiveBookmarks(bookmarks).map((bookmark) => ({
@@ -269,20 +225,29 @@ export const DrawerBookmarkResults: React.FC<{ drawer: DrawerPartsState }> = ({ 
     listId: bookmark.listId,
     titleLower: bookmark.title.toLowerCase(),
     urlLower: bookmark.url.toLowerCase(),
-    tagsLower: getTags(bookmark).map((tag) => tag.toLowerCase()),
     noteLower: getNote(bookmark).toLowerCase(),
     createdAtMs: getCreatedAtMs(bookmark.createdAt),
   })), [bookmarks])
 
   // `drawer` is rebuilt on every render of the parent, so this depends on the
   // individual fields it reads rather than the object itself.
-  const { searchQuery, sortType, filterListId, filterTags } = drawer
+  const {
+    searchQuery,
+    sortType,
+    filterListId,
+    themeColors,
+    onOpen,
+    onEdit,
+    onCopyUrl,
+    onShare,
+    onDelete,
+  } = drawer
+  const iconMutedColor = themeColors.contentMuted
+  const iconSubtleColor = themeColors.contentSubtle
   const filteredBookmarks = useMemo(() => {
     const query = searchQuery.trim().toLowerCase()
-    const tags = filterTags.map((tag) => tag.toLowerCase())
     const matched = searchIndex.filter((entry) => {
       if (filterListId !== 'all' && entry.listId !== filterListId) return false
-      if (tags.length && !tags.every((tag) => entry.tagsLower.includes(tag))) return false
       if (!query) return true
       return entry.titleLower.includes(query) || entry.urlLower.includes(query) || entry.noteLower.includes(query)
     })
@@ -303,11 +268,21 @@ export const DrawerBookmarkResults: React.FC<{ drawer: DrawerPartsState }> = ({ 
     })
 
     return matched.map((entry) => entry.bookmark)
-  }, [searchIndex, searchQuery, sortType, filterListId, filterTags])
+  }, [searchIndex, searchQuery, sortType, filterListId])
 
   const renderBookmarkRow = useCallback(({ item: bookmark }: { item: BookmarkRecord }) => (
-    <BookmarkItem bookmark={bookmark} drawer={drawer} />
-  ), [drawer])
+    <BookmarkItem
+      bookmark={bookmark}
+      showFavicon={showFavicon}
+      iconMutedColor={iconMutedColor}
+      iconSubtleColor={iconSubtleColor}
+      onOpen={onOpen}
+      onEdit={onEdit}
+      onCopyUrl={onCopyUrl}
+      onShare={onShare}
+      onDelete={onDelete}
+    />
+  ), [showFavicon, iconMutedColor, iconSubtleColor, onOpen, onEdit, onCopyUrl, onShare, onDelete])
   const renderScrollComponent = useCallback((props: any) => (
     drawer.scrollGesture ? (
       <GestureDetector gesture={drawer.scrollGesture}>
@@ -324,12 +299,13 @@ export const DrawerBookmarkResults: React.FC<{ drawer: DrawerPartsState }> = ({ 
         data={filteredBookmarks}
         renderItem={renderBookmarkRow}
         keyExtractor={(item) => item.id}
+        drawDistance={400}
         contentContainerStyle={{ paddingBottom: drawer.bottomPadding ?? insets.bottom + 48 }}
         ItemSeparatorComponent={ListSeparator}
         showsVerticalScrollIndicator={false}
         onScroll={drawer.onScroll}
-        scrollEventThrottle={16}
-        renderScrollComponent={renderScrollComponent}
+        scrollEventThrottle={drawer.onScroll ? 16 : undefined}
+        renderScrollComponent={drawer.scrollGesture ? renderScrollComponent : undefined}
       />
     </View>
   ) : (

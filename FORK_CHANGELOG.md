@@ -40,6 +40,11 @@ File lưu log đơn giản để theo dõi:
 - **Sửa:** Đổi toàn bộ tên hiển thị `Nori` → `SiteDock` trong `locales/*.json` và tiêu đề file export HTML (`lib/bookmark-transfer.ts`).
 - **Xóa:** Tùy chọn bố cục **Xem trước** (`PreviewSettings`) và các tùy chọn nguồn ảnh xem trước trong `SettingsSheetPreferences.tsx`; cố định app luôn dùng bố cục **Gọn**.
 - **Sửa:** Sửa lỗi mất/cắt chữ khi tap active chip danh mục trên Android trong `components/list/ListChip.tsx` (dùng `NoriText` trực tiếp thay `Animated.Text` khi không dùng pager).
+- **Xóa:** 13 gói ngôn ngữ ít phổ biến (`ar`, `el`, `et`, `hu`, `id`, `it`, `lv`, `pl`, `pt`, `pt_BR`, `sv`, `tr`, `uk`) trong `locales/`, `lib/language.ts`, `lib/i18n.ts` để giảm dung lượng app, chỉ giữ 10 ngôn ngữ phổ biến (`vi`, `en`, `zh_Hans`, `zh_Hant`, `ja`, `ko`, `es`, `fr`, `de`, `ru`) và bỏ tùy chọn `Hệ thống` + dòng mô tả `languageHint` trong `SettingsSheetPreferences.tsx`.
+- **Xóa:** Mục chọn số cột `Bookmark layout` (`1 cột / 2 cột`) trong `SettingsSheetPreferences.tsx` do màn hình chính mới luôn hiển thị dạng danh sách 1 cột.
+- **Sửa:** Tinh gọn giao diện phần **Giao diện (Appearance)** trong `SettingsSheetPreferences.tsx` và `TypographyRow.tsx` (bỏ các dòng mô tả thừa ở Theme/Accent/Màu hệ thống, thu nhỏ swatch màu, đưa `Font` cùng hàng với 3 nút chọn, bỏ khung preview chữ và chỉ hiện nút đặt lại font khi có chỉnh sửa).
+- **Xóa:** Tính năng **Tag** trên giao diện (hàng chip lọc `#tag` ở màn hình chính, ô nhập/gợi ý tag trong `BookmarkEditorSheet.tsx`, `TagSuggestionMenu.tsx`, tùy chọn tag trong `ShareImageSheet.tsx` và `BookmarkItem.tsx`).
+- **Sửa:** Tối ưu hiệu năng cuộn `FlashList` trong `AllBookmarksDrawerParts.tsx` và `Favicon.tsx` (ổn định props cho `memo(BookmarkItem)`, thêm `recyclingKey` + `cachePolicy="memory-disk"` cho favicon, bỏ `renderScrollComponent`/`onScroll` thừa, thêm `drawDistance={400}`).
 
 <!--
 Mẫu ghi log theo ngày:

@@ -4,26 +4,13 @@ import { normalizeI18nLanguage, resolveI18nLanguageFromExpoLocale, supportedI18n
 describe('i18n language resolution', () => {
   it('keeps the supported locale list in sync with app config expectations', () => {
     expect(supportedI18nLanguages).toEqual([
-      'ar',
       'de',
-      'el',
       'en',
       'es',
-      'et',
       'fr',
-      'hu',
-      'id',
-      'it',
       'ja',
       'ko',
-      'lv',
-      'pl',
-      'pt',
-      'pt_BR',
       'ru',
-      'sv',
-      'tr',
-      'uk',
       'vi',
       'zh_Hans',
       'zh_Hant',
@@ -43,12 +30,6 @@ describe('i18n language resolution', () => {
     expect(resolveI18nLanguageFromExpoLocale({ languageCode: 'zh', languageScriptCode: 'Hant', regionCode: 'CN' } as any)).toBe('zh_Hant')
     expect(resolveI18nLanguageFromExpoLocale({ languageCode: 'zh', regionCode: 'TW' } as any)).toBe('zh_Hant')
     expect(resolveI18nLanguageFromExpoLocale({ languageCode: 'zh', regionCode: 'US' } as any)).toBe('zh_Hans')
-  })
-
-  it('resolves Portuguese for Brazil and Portugal', () => {
-    expect(resolveI18nLanguageFromExpoLocale({ languageCode: 'pt', regionCode: 'BR' } as any)).toBe('pt_BR')
-    expect(resolveI18nLanguageFromExpoLocale({ languageCode: 'pt', regionCode: 'PT' } as any)).toBe('pt')
-    expect(resolveI18nLanguageFromExpoLocale({ languageCode: 'pt' } as any)).toBe('pt')
   })
 
   it('normalizes explicit language settings', () => {

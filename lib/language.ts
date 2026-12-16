@@ -1,24 +1,11 @@
 export const supportedI18nLanguages = [
-  'ar',
   'de',
-  'el',
   'en',
   'es',
-  'et',
   'fr',
-  'hu',
-  'id',
-  'it',
   'ja',
   'ko',
-  'lv',
-  'pl',
-  'pt',
-  'pt_BR',
   'ru',
-  'sv',
-  'tr',
-  'uk',
   'vi',
   'zh_Hans',
   'zh_Hant',
@@ -27,26 +14,13 @@ export const supportedI18nLanguages = [
 export type SupportedI18nLanguage = (typeof supportedI18nLanguages)[number]
 
 export const languageNativeNames: Record<SupportedI18nLanguage, string> = {
-  ar: 'العربية',
   de: 'Deutsch',
-  el: 'Ελληνικά',
   en: 'English',
   es: 'Español',
-  et: 'Eesti',
   fr: 'Français',
-  hu: 'Magyar',
-  id: 'Bahasa Indonesia',
-  it: 'Italiano',
   ja: '日本語',
   ko: '한국어',
-  lv: 'Latviešu',
-  pl: 'Polski',
-  pt: 'Português',
-  pt_BR: 'Português (Brasil)',
   ru: 'Русский',
-  sv: 'Svenska',
-  tr: 'Türkçe',
-  uk: 'Українська',
   vi: 'Tiếng Việt',
   zh_Hans: '简体中文',
   zh_Hant: '繁體中文',
@@ -67,7 +41,6 @@ export function resolveI18nLanguage(
     const normalizedRegion = region?.toUpperCase()
     return normalizedRegion === 'TW' || normalizedRegion === 'HK' || normalizedRegion === 'MO' ? 'zh_Hant' : 'zh_Hans'
   }
-  if (language === 'pt') return region?.toUpperCase() === 'BR' ? 'pt_BR' : 'pt'
   return isSupportedLanguage(language) ? language : undefined
 }
 

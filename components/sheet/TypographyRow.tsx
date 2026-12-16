@@ -23,9 +23,10 @@ export function TypographyRow() {
   const scale = normalizeFontScale(useValue(settings$.fontScale))
   const family = normalizeFontFamily(useValue(settings$.fontFamily))
   const adjust = (direction: number) => settings$.fontScale.set(normalizeFontScale(scale + direction * FONT_SCALE_STEP))
+  const isCustomTypography = scale !== 1 || family !== 'system'
 
   return (
-    <View className="gap-3 border-b-2 border-well px-4 py-4" style={{ direction: isRTL ? 'rtl' : 'ltr' }}>
+    <View className="gap-2.5 border-b-2 border-well px-4 py-3.5" style={{ direction: isRTL ? 'rtl' : 'ltr' }}>
       <View className="flex-row flex-wrap items-center justify-between gap-2">
         <NoriText className="font-medium text-content">{t('settings.experience.fontSize')}</NoriText>
         <View className="flex-row items-center">
@@ -34,9 +35,9 @@ export function TypographyRow() {
             accessibilityLabel={t('settings.experience.fontDecrease')}
             disabled={scale <= MIN_FONT_SCALE}
             onPress={() => adjust(-1)}
-            className={`h-11 w-11 items-center justify-center rounded-full active:bg-muted ${scale <= MIN_FONT_SCALE ? 'opacity-40' : ''}`}
+            className={`h-9 w-9 items-center justify-center rounded-full active:bg-muted ${scale <= MIN_FONT_SCALE ? 'opacity-40' : ''}`}
           >
-            <AppIcon name="remove" size={20} color={themeColors.contentMuted} />
+            <AppIcon name="remove" size={18} color={themeColors.contentMuted} />
           </Pressable>
           <NoriText
             accessible
@@ -68,7 +69,7 @@ export function TypographyRow() {
                   },
                 }
               : {})}
-            className="min-w-[64px] text-center font-semibold text-content-secondary"
+            className="min-w-[56px] text-center font-semibold text-content-secondary"
           >
             {Math.round(scale * 100)}%
           </NoriText>
@@ -77,44 +78,42 @@ export function TypographyRow() {
             accessibilityLabel={t('settings.experience.fontIncrease')}
             disabled={scale >= MAX_FONT_SCALE}
             onPress={() => adjust(1)}
-            className={`h-11 w-11 items-center justify-center rounded-full active:bg-muted ${scale >= MAX_FONT_SCALE ? 'opacity-40' : ''}`}
+            className={`h-9 w-9 items-center justify-center rounded-full active:bg-muted ${scale >= MAX_FONT_SCALE ? 'opacity-40' : ''}`}
           >
-            <AppIcon name="add" size={20} color={themeColors.contentMuted} />
+            <AppIcon name="add" size={18} color={themeColors.contentMuted} />
           </Pressable>
         </View>
       </View>
-      <NoriText className="font-medium text-content">{t('settings.experience.fontFamily')}</NoriText>
-      <View className="flex-row flex-wrap justify-end gap-2">
-        {FONT_FAMILIES.map((value) => (
-          <SegmentedOption
-            key={value}
-            label={t(`settings.experience.${familyLabels[value]}`)}
-            active={family === value}
-            onPress={() => settings$.fontFamily.set(value)}
-          />
-        ))}
+      <View className="flex-row flex-wrap items-center justify-between gap-2">
+        <NoriText className="font-medium text-content">{t('settings.experience.fontFamily')}</NoriText>
+        <View className="flex-row flex-wrap justify-end gap-1.5">
+          {FONT_FAMILIES.map((value) => (
+            <SegmentedOption
+              key={value}
+              label={t(`settings.experience.${familyLabels[value]}`)}
+              active={family === value}
+              onPress={() => settings$.fontFamily.set(value)}
+            />
+          ))}
+        </View>
       </View>
-      <NoriText
-        className="max-w-full self-end rounded-2xl bg-well p-3 text-base leading-6 text-content"
-        style={{ textAlign: isRTL ? 'right' : 'left', writingDirection: isRTL ? 'rtl' : 'ltr' }}
-      >
-        {t('settings.experience.fontPreview')}
-      </NoriText>
-      <Pressable
-        accessibilityRole="button"
-        className="max-w-full self-end"
-        onPress={() => {
-          settings$.fontScale.set(1)
-          settings$.fontFamily.set('system')
-        }}
-      >
-        <NoriText
-          className="text-sm text-accent-700 dark:text-accent-300"
-          style={{ textAlign: isRTL ? 'left' : 'right' }}
+      {isCustomTypography ? (
+        <Pressable
+          accessibilityRole="button"
+          className="max-w-full self-end pt-0.5"
+          onPress={() => {
+            settings$.fontScale.set(1)
+            settings$.fontFamily.set('system')
+          }}
         >
-          {t('settings.experience.fontReset')}
-        </NoriText>
-      </Pressable>
+          <NoriText
+            className="text-sm text-accent-700 dark:text-accent-300"
+            style={{ textAlign: isRTL ? 'left' : 'right' }}
+          >
+            {t('settings.experience.fontReset')}
+          </NoriText>
+        </Pressable>
+      ) : null}
     </View>
   )
 }

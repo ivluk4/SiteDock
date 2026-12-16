@@ -53,23 +53,14 @@ export const ExperienceSection: React.FC<{
   const quickShareTargetList = visibleLists.find((list) => list.id === quickSaveShareListId) || visibleLists[0]
 
   const toLanguageLabel = (code: string) => languageNativeNames[code as keyof typeof languageNativeNames] || code
-  const systemLanguageLabel = t('settings.experience.languageSystem')
-  const currentLanguageLabel = selectedLanguage
-    ? toLanguageLabel(selectedLanguage)
-    : systemLanguageLabel
+  const activeLanguage = selectedLanguage ?? (systemLanguage in languageNativeNames ? systemLanguage : 'en')
+  const currentLanguageLabel = toLanguageLabel(activeLanguage)
 
-  const languageMenuItems: NouMenuItem[] = [
-    {
-      label: systemLanguageLabel,
-      selected: selectedLanguage === null,
-      handler: () => settings$.setLanguage(null),
-    },
-    ...supportedI18nLanguages.map((lang) => ({
-      label: toLanguageLabel(lang),
-      selected: selectedLanguage === lang,
-      handler: () => settings$.setLanguage(lang),
-    })),
-  ]
+  const languageMenuItems: NouMenuItem[] = supportedI18nLanguages.map((lang) => ({
+    label: toLanguageLabel(lang),
+    selected: activeLanguage === lang,
+    handler: () => settings$.setLanguage(lang),
+  }))
   const quickShareListMenuItems: NouMenuItem[] = visibleLists.map((list) => ({
     label: list.name,
     selected: quickShareTargetList?.id === list.id,
@@ -203,9 +194,6 @@ export const ExperienceSection: React.FC<{
           </View>
           <View className="flex-1">
             <NoriText className="font-medium text-content">{t('settings.experience.language')}</NoriText>
-            <NoriText className="mt-1 text-sm leading-5 text-content-muted">
-              {t('settings.experience.languageHint')}
-            </NoriText>
           </View>
           <NouMenu
             trigger={
@@ -227,20 +215,14 @@ export const AppearanceSection: React.FC = () => {
   const themeColors = useThemeColors()
   const theme = useValue(settings$.theme)
   const showFavicon = useValue(settings$.showFavicon)
-  const bookmarkColumns = useValue(settings$.bookmarkColumns) === 1 ? 1 : 2
   return (
     <View className="overflow-hidden rounded-[24px] bg-surface">
-      <View className="border-b-2 border-well px-4 py-4">
-        <View className="mb-3 flex-row items-center gap-3">
-          <View className="h-10 w-10 items-center justify-center rounded-2xl bg-well">
+      <View className="border-b-2 border-well px-4 py-3.5">
+        <View className="mb-2.5 flex-row items-center gap-3">
+          <View className="h-9 w-9 items-center justify-center rounded-xl bg-well">
             <AppIcon name="palette" color={themeColors.contentMuted} size={18} />
           </View>
-          <View className="flex-1">
-            <NoriText className="font-medium text-content">{t('settings.experience.theme')}</NoriText>
-            <NoriText className="mt-1 text-sm leading-5 text-content-muted">
-              {t('settings.experience.themeHint')}
-            </NoriText>
-          </View>
+          <NoriText className="flex-1 font-medium text-content">{t('settings.experience.theme')}</NoriText>
         </View>
         <View className="flex-row flex-wrap justify-end gap-2">
           <SegmentedOption
@@ -266,31 +248,6 @@ export const AppearanceSection: React.FC = () => {
         </View>
       </View>
       <AccentRow />
-      {Platform.OS !== 'web' ? (
-        <View className="border-b-2 border-well px-4 py-4">
-          <View className="mb-3 flex-row items-center gap-3">
-            <View className="h-10 w-10 items-center justify-center rounded-2xl bg-well">
-              <AppIcon name="view-agenda" color={themeColors.contentMuted} size={18} />
-            </View>
-            <NoriText className="flex-1 font-medium text-content">{t('settings.experience.bookmarkLayout')}</NoriText>
-          </View>
-          <View className="flex-row flex-wrap justify-end gap-2">
-            {([1, 2] as const).map((columns) => (
-              <Pressable
-                key={columns}
-                accessibilityRole="radio"
-                accessibilityState={{ selected: bookmarkColumns === columns }}
-                onPress={() => settings$.setBookmarkColumns(columns)}
-                className={`rounded-full px-4 py-2 ${bookmarkColumns === columns ? 'bg-accent-fill' : 'bg-muted'}`}
-              >
-                <NoriText className={`text-sm font-medium ${bookmarkColumns === columns ? 'text-accent-on' : 'text-content-secondary'}`}>
-                  {t(`settings.experience.${columns === 1 ? 'oneColumn' : 'twoColumns'}`)}
-                </NoriText>
-              </Pressable>
-            ))}
-          </View>
-        </View>
-      ) : null}
       <TypographyRow />
       <View className="px-4 py-4">
         <View className="flex-row items-center gap-3">
@@ -334,43 +291,33 @@ const AccentRow: React.FC = () => {
   const [pickerOpen, setPickerOpen] = useState(custom)
 
   return (
-    <View className="border-b-2 border-well px-4 py-4">
-      <View className="mb-3 flex-row items-center gap-3">
-        <View className="h-10 w-10 items-center justify-center rounded-2xl bg-well">
+    <View className="border-b-2 border-well px-4 py-3.5">
+      <View className="mb-2.5 flex-row items-center gap-3">
+        <View className="h-9 w-9 items-center justify-center rounded-xl bg-well">
           <AppIcon name="color-lens" color={themeColors.contentMuted} size={18} />
         </View>
-        <View className="flex-1">
-          <NoriText className="font-medium text-content">{t('settings.experience.accent')}</NoriText>
-          <NoriText className="mt-1 text-sm leading-5 text-content-muted">
-            {t('settings.experience.accentHint')}
-          </NoriText>
-        </View>
+        <NoriText className="flex-1 font-medium text-content">{t('settings.experience.accent')}</NoriText>
       </View>
       {isDynamicColorAvailable ? (
         <Pressable
           onPress={() => settings$.setAccent(SYSTEM_ACCENT)}
           accessibilityRole="radio"
           accessibilityState={{ selected: system }}
-          className={`mb-3 flex-row items-center gap-3 rounded-2xl border-2 px-3 py-2.5 active:opacity-70 ${
+          className={`mb-2.5 flex-row items-center gap-2.5 rounded-xl border px-3 py-2 active:opacity-70 ${
             system ? 'border-content' : 'border-line'
           }`}
         >
           <View
-            className="h-8 w-8 items-center justify-center rounded-full"
+            className="h-6 w-6 items-center justify-center rounded-full"
             style={{ backgroundColor: accentColor(SYSTEM_ACCENT, isDark ? 400 : 600) }}
           >
-            <AppIcon name="wallpaper" size={16} color={themeColors.contentInverse} />
+            <AppIcon name="wallpaper" size={14} color={themeColors.contentInverse} />
           </View>
-          <View className="flex-1">
-            <NoriText className="font-medium text-content">{t('settings.experience.accentSystem')}</NoriText>
-            <NoriText className="text-sm leading-5 text-content-muted">
-              {t('settings.experience.accentSystemHint')}
-            </NoriText>
-          </View>
-          {system ? <AppIcon name="check" size={20} color={themeColors.content} /> : null}
+          <NoriText className="flex-1 text-sm font-medium text-content">{t('settings.experience.accentSystem')}</NoriText>
+          {system ? <AppIcon name="check" size={18} color={themeColors.content} /> : null}
         </Pressable>
       ) : null}
-      <View className="flex-row flex-wrap justify-end gap-1.5">
+      <View className="flex-row flex-wrap justify-end gap-1">
         {ACCENT_IDS.map((id) => {
           const selected = id === accent
           return (
@@ -380,15 +327,15 @@ const AccentRow: React.FC = () => {
               accessibilityRole="radio"
               accessibilityState={{ selected }}
               accessibilityLabel={id}
-              className={`h-9 w-9 items-center justify-center rounded-full border-2 active:opacity-70 ${
+              className={`h-8 w-8 items-center justify-center rounded-full border-2 active:opacity-70 ${
                 selected ? 'border-content' : 'border-transparent'
               }`}
             >
               <View
-                className="h-6 w-6 items-center justify-center rounded-full"
+                className="h-5 w-5 items-center justify-center rounded-full"
                 style={{ backgroundColor: accentColor(id, isDark ? 400 : 600) }}
               >
-                {selected ? <AppIcon name="check" size={14} color={themeColors.contentInverse} /> : null}
+                {selected ? <AppIcon name="check" size={12} color={themeColors.contentInverse} /> : null}
               </View>
             </Pressable>
           )

@@ -2,7 +2,7 @@ import { previewSourceOverride } from '@/lib/bookmark-preview-types'
 import { retainEditorPreview } from '@/lib/bookmark-preview'
 import { useEffect, useRef, useState } from 'react'
 import { useValue } from '@legendapp/state/react'
-import { ActivityIndicator, Keyboard, Platform, ScrollView, Pressable, TextInput, View, useWindowDimensions } from 'react-native'
+import { ActivityIndicator, Keyboard, Platform, ScrollView, Pressable, View, useWindowDimensions } from 'react-native'
 import { NoriText, NoriTextInput } from '@/components/common/NoriText'
 import { useTranslation } from 'react-i18next'
 import { BaseCenterModal } from '@/components/modal/BaseCenterModal'
@@ -13,7 +13,7 @@ import { settings$ } from '@/states/settings'
 import { canLoadPagesForTitles } from '@/lib/rendered-titles'
 import { ui$ } from '@/states/ui'
 import { getMeta } from '@/lib/bookmark'
-import { getTagsByUse, getVisibleLists, normalizeTags } from '@/lib/nori-data'
+import { getVisibleLists } from '@/lib/nori-data'
 import { AppIcon } from '@/components/common/AppIcon'
 import { showToast } from '@/lib/toast'
 import { parseHttpUrl } from '@/lib/url'
@@ -22,18 +22,6 @@ import { BookmarkPreviewContent } from '@/components/bookmark/BookmarkPreviewCon
 import { loadBookmarkPreview, previewSource } from '@/lib/bookmark-preview'
 import { enrichSavedBookmark } from '@/lib/saved-bookmark-metadata'
 import { previewPageDriver } from '@/lib/preview-page'
-import { TagSuggestionMenu } from '@/components/sheet/TagSuggestionMenu'
-
-// React Native Web's Modal closes on an Escape keyup it hears on the document. Stop the one that
-// ends an Escape the tag menu already took before it gets there, so it does not close the editor too.
-const swallowEscapeKeyUp = () => {
-  const swallow = (event: KeyboardEvent) => {
-    if (event.key !== 'Escape') return
-    event.stopPropagation()
-    document.removeEventListener('keyup', swallow, true)
-  }
-  document.addEventListener('keyup', swallow, true)
-}
 
 const getHostLabel = (url: string) => {
   try {
@@ -42,13 +30,6 @@ const getHostLabel = (url: string) => {
     return url
   }
 }
-
-// The tag menu's height when there is room for it, and the least it opens below the input with.
-const TAG_MENU_MAX_HEIGHT = 240
-const TAG_MENU_GAP = 6
-const TAG_MENU_MARGIN = 8
-// A suggestion row: py-2.5 around a text-sm line.
-const TAG_MENU_ROW_HEIGHT = 40
 
 // Shared by every text field so they stay the same height.
 const INPUT_CLASS = 'rounded-xl border border-line bg-surface px-4 py-3 text-content'
@@ -76,7 +57,6 @@ export const BookmarkEditorSheet: React.FC = () => {
   const capturing = capturingPreview || capturingPost
   const visibleLists = getVisibleLists(lists)
   const [metadataLoading, setMetadataLoading] = useState(false)
-  const [tagInput, setTagInput] = useState('')
   const [previewLoading, setPreviewLoading] = useState(false)
   const [previewError, setPreviewError] = useState('')
   const defaultImageSource = useValue(settings$.previewImageSource)
@@ -89,122 +69,7 @@ export const BookmarkEditorSheet: React.FC = () => {
   // set: someone who edits images on every bookmark should not have to unfold it each time.
   const previewOpen = useValue(settings$.editorPreviewOpen)
   const setPreviewOpen = (open: boolean) => settings$.editorPreviewOpen.set(open)
-  // The sheet stays mounted while closed, so a half-typed tag would carry into the next bookmark.
-  const editorOpen = editor != null
-  useEffect(() => { setTagInput('') }, [editor?.id, editorOpen])
-  const bookmarks = useValue(bookmarks$.bookmarks)
-  const editorTags = editor?.tags ?? []
-  // Suggested in a menu that only opens with the input focused, so they never read as tags already
-  // on the bookmark. An empty input lists the tags in use, most used first, to pick one without
-  // recalling its name.
-  const tagQuery = tagInput.trim().toLowerCase()
-  const tagSuggestions = getTagsByUse(bookmarks).filter((tag) => {
-    if (editorTags.some((existing) => existing.toLowerCase() === tag.toLowerCase())) {
-      return false
-    }
-    return tag.toLowerCase().includes(tagQuery)
-  })
-  const [tagInputFocused, setTagInputFocused] = useState(false)
-  // Closing the sheet unmounts a focused input without a blur, which would leave the menu open
-  // over the next bookmark before its tag input is ever tapped.
-  useEffect(() => { setTagInputFocused(false) }, [editor?.id, editorOpen])
-  // Escape closes the menu until something is typed or the input is focused again.
-  const [tagMenuDismissed, setTagMenuDismissed] = useState(false)
-  // Nothing is highlighted while the input is empty, so an empty submit still leaves the input.
-  const [highlightedTag, setHighlightedTag] = useState(-1)
-  useEffect(() => { setHighlightedTag(tagQuery ? 0 : -1) }, [tagQuery])
-  const showTagSuggestions = tagInputFocused && !tagMenuDismissed && tagSuggestions.length > 0
-  // The tag input's place within the sheet content. Measured rather than summed from onLayout y values, which
-  // react-native-web only reports on resize, so they go stale when the preview above loads and pushes the input down.
-  const [tagInputFrame, setTagInputFrame] = useState({ top: 0, height: 0 })
   const sheetContentRef = useRef<React.ComponentRef<typeof View>>(null)
-  const [sheetContentHeight, setSheetContentHeight] = useState(0)
-  // The part of the sheet content in view, which the keyboard and scrolling both change.
-  const [sheetScrollY, setSheetScrollY] = useState(0)
-  const [sheetViewportHeight, setSheetViewportHeight] = useState(0)
-  // The menu is laid out against the whole sheet content, as Android drops touches on a child drawn
-  // outside its parent's bounds, and kept to the part of it in view. It opens below the input when
-  // its rows fit there, so a short list never covers the preview above, else on whichever side has
-  // more room, and scrolls when it is cut short.
-  const tagInputBottom = tagInputFrame.top + tagInputFrame.height
-  const roomAboveTagInput = tagInputFrame.top - Math.max(0, sheetScrollY) - TAG_MENU_GAP - TAG_MENU_MARGIN
-  const roomBelowTagInput = Math.min(sheetContentHeight, sheetScrollY + sheetViewportHeight) - tagInputBottom - TAG_MENU_GAP - TAG_MENU_MARGIN
-  const tagMenuHeight = Math.min(TAG_MENU_MAX_HEIGHT, tagSuggestions.length * TAG_MENU_ROW_HEIGHT)
-  const tagMenuBelow = roomBelowTagInput >= tagMenuHeight || roomBelowTagInput >= roomAboveTagInput
-  const tagMenuMaxHeight = Math.min(TAG_MENU_MAX_HEIGHT, Math.max(0, tagMenuBelow ? roomBelowTagInput : roomAboveTagInput))
-  const blurTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  useEffect(() => () => { if (blurTimerRef.current) clearTimeout(blurTimerRef.current) }, [])
-
-  const addTag = (raw: string) => {
-    const tag = raw.trim()
-    if (!editor || !tag) {
-      return
-    }
-    if (editor.tags.some((existing) => existing.toLowerCase() === tag.toLowerCase())) {
-      return
-    }
-    ui$.bookmarkEditor.set({ ...editor, tags: [...editor.tags, tag] })
-  }
-
-  // Commit tokens as they are separated by comma or whitespace; keep any trailing partial.
-  const onChangeTagInput = (value: string) => {
-    setTagMenuDismissed(false)
-    if (/[,\s]/.test(value)) {
-      const parts = value.split(/[,\s]+/)
-      const remainder = parts.pop() ?? ''
-      parts.forEach(addTag)
-      setTagInput(remainder)
-    } else {
-      setTagInput(value)
-    }
-  }
-
-  const tagInputRef = useRef<React.ComponentRef<typeof TextInput>>(null)
-  const measureTagInput = () => {
-    if (sheetContentRef.current) {
-      tagInputRef.current?.measureLayout(sheetContentRef.current, (_x, top, _width, height) => setTagInputFrame({ top, height }))
-    }
-  }
-  const commitTagInput = () => {
-    // The input stays focused after a submit so several tags can go in a row; an empty submit
-    // is the way out of it.
-    if (!tagInput.trim() && !(showTagSuggestions && tagSuggestions[highlightedTag])) {
-      tagInputRef.current?.blur()
-      return
-    }
-    addTag(showTagSuggestions ? tagSuggestions[highlightedTag] ?? tagInput : tagInput)
-    setTagInput('')
-    // The input may already have been empty, which leaves the query as it was.
-    setHighlightedTag(-1)
-  }
-
-  const pickTagSuggestion = (tag: string) => {
-    addTag(tag)
-    setTagInput('')
-    setHighlightedTag(-1)
-  }
-
-  const onTagInputKeyPress = (key: string, preventDefault: () => void) => {
-    if (!showTagSuggestions) return
-    if (key === 'ArrowDown' || key === 'ArrowUp') {
-      preventDefault()
-      const step = key === 'ArrowDown' ? 1 : -1
-      setHighlightedTag((index) => index < 0
-        ? (step > 0 ? 0 : tagSuggestions.length - 1)
-        : (index + step + tagSuggestions.length) % tagSuggestions.length)
-    } else if (key === 'Escape') {
-      if (Platform.OS === 'web') swallowEscapeKeyUp()
-      setTagInput('')
-      setTagMenuDismissed(true)
-    }
-  }
-
-  const removeTag = (tag: string) => {
-    if (!editor) {
-      return
-    }
-    ui$.bookmarkEditor.set({ ...editor, tags: editor.tags.filter((item) => item !== tag) })
-  }
 
   const listScrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null)
   const listItemXRef = useRef<Record<string, number>>({})
@@ -260,8 +125,6 @@ export const BookmarkEditorSheet: React.FC = () => {
       title,
       icon,
       ...(editor.previewSource ? { previewSource: previewSourceOverride(editor.previewSource) ?? ('default' as const) } : {}),
-      // Keep a tag still sitting in the input, which only becomes a chip on submit or a separator.
-      tags: normalizeTags([...editor.tags, tagInput]),
       note: editor.note,
     }
 
@@ -318,17 +181,11 @@ export const BookmarkEditorSheet: React.FC = () => {
       <ScrollView
         keyboardShouldPersistTaps="handled"
         style={{ maxHeight: Math.max(220, height - keyboardHeight - 120) }}
-        onLayout={(event) => setSheetViewportHeight(event.nativeEvent.layout.height)}
-        onScroll={(event) => setSheetScrollY(event.nativeEvent.contentOffset.y)}
         scrollEventThrottle={16}
       >
       <View
         ref={sheetContentRef}
         className="gap-5 p-6"
-        onLayout={(event) => {
-          setSheetContentHeight(event.nativeEvent.layout.height)
-          measureTagInput()
-        }}
       >
         <NoriText className="text-xl font-semibold text-content">
           {editor.id ? t('bookmarks.edit') : t('bookmarks.add')}
@@ -418,47 +275,6 @@ export const BookmarkEditorSheet: React.FC = () => {
             {previewError ? <NoriText accessibilityRole="alert" className="text-xs text-content-muted">{previewError}</NoriText> : null}
           </> : null}
         </View> : null}
-        <View className="gap-2">
-          {editor.tags.length > 0 && (
-            <View className="flex-row flex-wrap gap-2">
-              {editor.tags.map((tag) => (
-                <View key={tag} className="min-h-[32px] flex-row items-center rounded-full bg-muted pl-3">
-                  <NoriText className="text-sm font-medium text-content-secondary">{tag}</NoriText>
-                  <Pressable
-                    onPress={() => removeTag(tag)}
-                    accessibilityRole="button"
-                    accessibilityLabel={t('bookmarks.removeTag', { tag })}
-                    className="min-h-[32px] min-w-[32px] items-center justify-center rounded-full active:bg-muted-strong"
-                  >
-                    <AppIcon name="close" size={14} color={themeColors.contentMuted} />
-                  </Pressable>
-                </View>
-              ))}
-            </View>
-          )}
-          <NoriTextInput
-            ref={tagInputRef}
-            value={tagInput}
-            onLayout={measureTagInput}
-            onChangeText={onChangeTagInput}
-            onSubmitEditing={commitTagInput}
-            onKeyPress={(event) => onTagInputKeyPress(event.nativeEvent.key, () => event.preventDefault())}
-            onFocus={() => {
-              if (blurTimerRef.current) clearTimeout(blurTimerRef.current)
-              measureTagInput()
-              setTagMenuDismissed(false)
-              setTagInputFocused(true)
-            }}
-            // A tap can blur the input before the menu row sees it, so hide a moment later. (The mouse no longer does.)
-            onBlur={() => { blurTimerRef.current = setTimeout(() => setTagInputFocused(false), 150) }}
-            blurOnSubmit={false}
-            autoCapitalize="none"
-            autoCorrect={false}
-            placeholder={t('bookmarks.addTag')}
-            placeholderTextColor={themeColors.contentSubtle}
-            className={INPUT_CLASS}
-          />
-        </View>
         <NoriTextInput
           value={editor.note}
           onChangeText={(value) => ui$.bookmarkEditor.set({ ...editor, note: value })}
@@ -514,23 +330,6 @@ export const BookmarkEditorSheet: React.FC = () => {
             <NoriText className="font-medium text-accent-on">{metadataLoading ? t('bookmarks.saving') : t('bookmarks.save')}</NoriText>
           </Pressable>
         </View>
-        {showTagSuggestions && sheetContentHeight > 0 && tagMenuMaxHeight > 0 ? (
-          <TagSuggestionMenu
-            suggestions={tagSuggestions}
-            query={tagQuery}
-            highlighted={highlightedTag}
-            onPick={pickTagSuggestion}
-            maxHeight={tagMenuMaxHeight}
-            style={{
-              position: 'absolute',
-              left: 24,
-              right: 24,
-              ...(tagMenuBelow
-                ? { top: tagInputBottom + TAG_MENU_GAP }
-                : { bottom: sheetContentHeight - tagInputFrame.top + TAG_MENU_GAP }),
-            }}
-          />
-        ) : null}
       </View>
       </ScrollView>
     </BaseCenterModal>
