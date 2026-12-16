@@ -52,7 +52,7 @@ export const settings$: Observable<Store> = observable<Store>({
   fontFamily: 'system',
   accent: DEFAULT_ACCENT,
   language: null,
-  lastSelectedListId: 'default',
+  lastSelectedListId: '',
   enabledSearchProviderIds: ['url', 'duckduckgo', 'google'],
   selectedSearchProviderId: 'google',
   customSearchProviders: [],

@@ -1,7 +1,7 @@
 import { Platform, Pressable, View } from 'react-native'
 import Animated, { interpolate, useAnimatedStyle, useDerivedValue, type SharedValue } from 'react-native-reanimated'
 import { useThemeColors } from '@/lib/theme'
-import { useTypographyStyle } from '@/components/common/NoriText'
+import { NoriText, useTypographyStyle } from '@/components/common/NoriText'
 
 export interface ListChipProps {
   name: string
@@ -80,6 +80,28 @@ export const ListChip: React.FC<ListChipProps> = ({
     'worklet'
     return { color: active.value ? activeText : inactiveText }
   }, [active, activeText, inactiveText])
+
+  if (!animatedPagerScrollX) {
+    return (
+      <View className="items-center gap-2">
+        <Pressable
+          onPress={onPress}
+          testID={`list_chip_${name}`}
+          accessibilityLabel={name}
+          accessibilityRole="tab"
+          className="min-h-[36px] py-2 items-center justify-center rounded-full px-4"
+          style={{ backgroundColor: isActive ? activeBg : inactiveBg }}
+        >
+          <NoriText
+            className="text-sm font-medium"
+            style={{ color: isActive ? activeText : inactiveText }}
+          >
+            {name}
+          </NoriText>
+        </Pressable>
+      </View>
+    )
+  }
 
   return (
     <View className="items-center gap-2">

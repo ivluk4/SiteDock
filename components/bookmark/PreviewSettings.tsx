@@ -1,6 +1,6 @@
 import { useValue } from '@legendapp/state/react'
 import { Pressable, View } from 'react-native'
-import MaterialIcons from '@react-native-vector-icons/material-icons'
+import { AppIcon } from '@/components/common/AppIcon'
 import { useTranslation } from 'react-i18next'
 import { settings$ } from '@/states/settings'
 import { useThemeColors } from '@/lib/theme'
@@ -16,7 +16,7 @@ export function PreviewSettings() {
       <View className="border-b-2 border-well px-4 py-4">
         <View className="mb-3 flex-row items-center gap-3">
           <View className="h-10 w-10 items-center justify-center rounded-2xl bg-well">
-            <MaterialIcons name="art-track" color={themeColors.contentMuted} size={18} />
+            <AppIcon name="art-track" color={themeColors.contentMuted} size={18} />
           </View>
           <NoriText className="flex-1 font-medium text-content">{t('preview.view')}</NoriText>
         </View>
@@ -35,7 +35,7 @@ export function PreviewSettings() {
         <View className="border-b-2 border-well px-4 py-4">
           <View className="mb-3 flex-row items-center gap-3">
             <View className="h-10 w-10 items-center justify-center rounded-2xl bg-well">
-              <MaterialIcons name="image" color={themeColors.contentMuted} size={18} />
+              <AppIcon name="image" color={themeColors.contentMuted} size={18} />
             </View>
             <View className="flex-1">
               <NoriText className="font-medium text-content">{t('preview.imageSource')}</NoriText>

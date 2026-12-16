@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { View } from 'react-native'
 import { Image } from 'expo-image'
-import MaterialIcons from '@react-native-vector-icons/material-icons'
+import { AppIcon } from '@/components/common/AppIcon'
 import { useValue } from '@legendapp/state/react'
 import { useThemeColors } from '@/lib/theme'
 import { getRuntimeFaviconCandidates } from '@/lib/bookmark'
@@ -51,7 +51,7 @@ export const Favicon: React.FC<{
           }}
         />
       ) : (
-        <MaterialIcons name="language" color={themeColors.contentSubtle} size={fallbackIconSize} />
+        <AppIcon name="language" color={themeColors.contentSubtle} size={fallbackIconSize} />
       )}
     </View>
   )

@@ -1,7 +1,7 @@
 import { Pressable } from 'react-native'
 import { ScrollView } from 'react-native-gesture-handler'
 import { useSharedValue } from 'react-native-reanimated'
-import MaterialIcons from '@react-native-vector-icons/material-icons'
+import { AppIcon } from '@/components/common/AppIcon'
 import { useEffect, useRef, useState } from 'react'
 import { useValue } from '@legendapp/state/react'
 import { useTranslation } from 'react-i18next'
@@ -56,7 +56,7 @@ export const SettingsSheet: React.FC = () => {
         accessibilityRole="button"
         className="rounded-full bg-muted p-2 active:bg-muted-strong"
       >
-        <MaterialIcons name="arrow-back" color={themeColors.contentMuted} size={20} />
+        <AppIcon name="arrow-back" color={themeColors.contentMuted} size={20} />
       </Pressable>
     )
 

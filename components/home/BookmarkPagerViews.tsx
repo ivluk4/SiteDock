@@ -1,7 +1,7 @@
 import { Pressable, ScrollView, View, type LayoutChangeEvent } from 'react-native'
 import { NoriText } from '@/components/common/NoriText'
 import { useTranslation } from 'react-i18next'
-import MaterialIcons from '@react-native-vector-icons/material-icons'
+import { AppIcon } from '@/components/common/AppIcon'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Animated from 'react-native-reanimated'
 import { useValue } from '@legendapp/state/react'
@@ -80,7 +80,7 @@ export const BookmarkListChips: React.FC<{ pager: BookmarkPagerViewModel; extraM
           onPress={() => ui$.listEditor.set({ name: '' })}
           className="min-h-[36px] py-2 flex-row items-center gap-1.5 rounded-full border border-dashed border-line-strong bg-transparent px-4"
         >
-          <MaterialIcons name="add" size={16} color={pager.themeColors.contentSubtle} />
+          <AppIcon name="add" size={16} color={pager.themeColors.contentSubtle} />
           <NoriText className="text-sm font-medium text-content-secondary">
             {t('lists.new')}
           </NoriText>
@@ -114,7 +114,7 @@ export const BookmarkListChips: React.FC<{ pager: BookmarkPagerViewModel; extraM
           ...extraMenuItems.map((item) => ({ ...item, footer: true })),
         ]}
         triggerClassName="h-[36px] w-[36px] items-center justify-center rounded-full bg-muted active:bg-muted-strong"
-        trigger={<MaterialIcons name="list" size={18} color={pager.themeColors.content} />}
+        trigger={<AppIcon name="list" size={18} color={pager.themeColors.content} />}
       />
     ) : (
       <Pressable
@@ -127,7 +127,7 @@ export const BookmarkListChips: React.FC<{ pager: BookmarkPagerViewModel; extraM
         }}
         className="h-[36px] w-[36px] items-center justify-center rounded-full bg-muted active:bg-muted-strong"
       >
-        <MaterialIcons name="edit" size={18} color={pager.themeColors.content} />
+        <AppIcon name="edit" size={18} color={pager.themeColors.content} />
       </Pressable>
     )}
     </View>

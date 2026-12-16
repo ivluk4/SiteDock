@@ -40,6 +40,7 @@
     "expo-system-ui": "~58.0.6",
     "expo-web-browser": "~58.0.6",
     "i18next": "^25.7.3",
+    "iconsax-react-native": "^0.0.8",
     "nanoid": "^6.0.1",
     "nativewind": "^4.1.23",
     "react": "19.3.0",

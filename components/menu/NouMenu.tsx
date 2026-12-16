@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react'
 import { Modal, Pressable as NativePressable, ScrollView, useWindowDimensions, View } from 'react-native'
 import { NoriText } from '@/components/common/NoriText'
-import MaterialIcons, { type MaterialIconsIconName } from '@react-native-vector-icons/material-icons'
+import { AppIcon, type AppIconName } from '@/components/common/AppIcon'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useThemeColors } from '@/lib/theme'
 import { useEscape } from '@/lib/use-escape'
@@ -13,7 +13,7 @@ export interface NouMenuItem {
   label: string
   handler?: () => void
   selected?: boolean
-  icon?: MaterialIconsIconName
+  icon?: AppIconName
   footer?: boolean
 }
 
@@ -147,7 +147,7 @@ export const NouMenu: React.FC<{
                   >
                     <View className="mr-3 w-5 items-center" accessible={false} importantForAccessibility="no-hide-descendants">
                       {item.icon ? (
-                        <MaterialIcons
+                        <AppIcon
                           name={item.icon}
                           size={18}
                           color={themeColors.content}
@@ -159,7 +159,7 @@ export const NouMenu: React.FC<{
                     </NoriText>
                     {item.selected ? (
                       <View accessible={false} importantForAccessibility="no-hide-descendants">
-                        <MaterialIcons name="check" size={18} color={themeColors.accent} />
+                        <AppIcon name="check" size={18} color={themeColors.accent} />
                       </View>
                     ) : null}
                   </NativePressable>

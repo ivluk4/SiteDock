@@ -8,7 +8,7 @@ import * as Sharing from 'expo-sharing'
 import * as MediaLibrary from 'expo-media-library/legacy'
 import { Album } from 'expo-media-library'
 import { captureRef } from 'react-native-view-shot'
-import MaterialIcons from '@react-native-vector-icons/material-icons'
+import { AppIcon } from '@/components/common/AppIcon'
 import { useValue } from '@legendapp/state/react'
 import { vars } from 'nativewind'
 import { useTranslation } from 'react-i18next'
@@ -149,7 +149,7 @@ function ShareCard({ bookmark, onReady, includeNote, includeTags, scheme, still 
       </View>
       {note ? (
         <View className={`flex-row gap-2 rounded-2xl px-4 py-3 ${scheme === 'dark' ? 'bg-accent-950/40' : 'bg-accent-100'}`}>
-          <MaterialIcons name="edit-note" size={18} color={themeColors.contentSecondary} />
+          <AppIcon name="edit-note" size={18} color={themeColors.contentSecondary} />
           <NoriText className={`flex-1 text-sm ${scheme === 'dark' ? 'text-accent-100' : 'text-accent-900'}`}>{note}</NoriText>
         </View>
       ) : null}
@@ -230,7 +230,7 @@ function OptionChip({ icon, label, selected, onPress }: {
       onPress={onPress}
       className={`flex-row items-center gap-1.5 rounded-full border px-3 py-1.5 ${selected ? 'border-accent-500 bg-accent-100 dark:bg-accent-950/40' : 'border-line-strong'}`}
     >
-      <MaterialIcons name={selected ? 'check' : icon} size={16} color={selected ? themeColors.accent : themeColors.contentMuted} />
+      <AppIcon name={selected ? 'check' : icon} size={16} color={selected ? themeColors.accent : themeColors.contentMuted} />
       <NoriText className={`text-sm ${selected ? 'text-accent-900 dark:text-accent-100' : 'text-content-secondary'}`}>{label}</NoriText>
     </Pressable>
   )
@@ -373,7 +373,7 @@ export function ShareImageSheet() {
               className="items-center justify-center rounded-2xl border border-line-strong px-4 py-3"
               style={{ opacity: ready && !sharing ? 1 : 0.6 }}
             >
-              <MaterialIcons name="file-download" size={20} color={themeColors.content} />
+              <AppIcon name="file-download" size={20} color={themeColors.content} />
             </Pressable>
             <Pressable
               accessibilityRole="button"
@@ -383,7 +383,7 @@ export function ShareImageSheet() {
               style={{ opacity: ready && !sharing ? 1 : 0.6 }}
             >
               {ready && !sharing
-                ? <MaterialIcons name="share" size={18} color={themeColors.onAccent} />
+                ? <AppIcon name="share" size={18} color={themeColors.onAccent} />
                 : <ActivityIndicator size="small" color={themeColors.onAccent} />}
               <NoriText className="text-sm font-medium text-accent-on">{t('bookmarks.share')}</NoriText>
             </Pressable>

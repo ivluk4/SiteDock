@@ -64,14 +64,12 @@ describe('per-list bookmark order', () => {
 })
 
 describe('starter rows', () => {
-  it('creates starter rows once without special-case kind fields', () => {
+  it('returns empty starter lists and bookmarks by default', () => {
     const lists = createStarterLists()
     const bookmarks = createStarterBookmarks()
 
-    expect(lists.some((item) => item.id === 'builtin-sns')).toBe(true)
-    expect(bookmarks.some((item) => item.id === 'builtin-sns-x')).toBe(true)
-    expect('kind' in lists[0]).toBe(false)
-    expect('kind' in bookmarks[0]).toBe(false)
+    expect(lists).toEqual([])
+    expect(bookmarks).toEqual([])
   })
 })
 
@@ -119,7 +117,6 @@ describe('normalizeLists', () => {
 
     const visibleIds = getVisibleLists(lists).map((item) => item.id)
     expect(visibleIds).toContain('other')
-    expect(visibleIds).toContain('builtin-sns')
     expect(visibleIds).not.toContain('custom')
   })
 
@@ -152,17 +149,15 @@ describe('normalizeLists', () => {
     const ids = lists.map((item) => item.id)
     expect(ids).toContain('builtin-sns')
     expect(ids).toContain('custom')
-    expect(ids).toContain('builtin-ai')
   })
 })
 
 describe('normalizeBookmarks', () => {
-  it('returns only starter bookmarks for malformed bookmark storage payloads', () => {
+  it('returns empty bookmarks for malformed bookmark storage payloads', () => {
     const lists = normalizeLists([{ id: 'custom', name: 'Custom', json: { visible: true } }])
     const bookmarks = normalizeBookmarks(lists, { bogus: true } as never)
 
-    expect(bookmarks.length).toBeGreaterThan(0)
-    expect(bookmarks.every(b => b.id.startsWith('builtin-'))).toBe(true)
+    expect(bookmarks).toEqual([])
   })
 
   it('hydrates bookmarks from object-backed persisted array snapshots', () => {
@@ -175,7 +170,6 @@ describe('normalizeBookmarks', () => {
     const ids = bookmarks.map((item) => item.id)
     expect(ids).toContain('a')
     expect(ids).toContain('b')
-    expect(ids).toContain('builtin-sns-x')
   })
 
   it('keeps bookmark ordering in json.sort_index', () => {

@@ -6,7 +6,7 @@ import { useSharedValue } from 'react-native-reanimated'
 import { useRef } from 'react'
 import { useValue } from '@legendapp/state/react'
 import { useTranslation } from 'react-i18next'
-import MaterialIcons from '@react-native-vector-icons/material-icons'
+import { AppIcon } from '@/components/common/AppIcon'
 import { bookmarks$ } from '@/states/bookmarks'
 import { lists$, type BookmarkList } from '@/states/lists'
 import { settings$ } from '@/states/settings'
@@ -74,7 +74,7 @@ export const ManageListsSheet: React.FC = () => {
           className="rounded-full bg-accent-fill px-3 py-1.5 active:bg-accent-fill-pressed"
         >
           <View className="flex-row items-center gap-1.5">
-            <MaterialIcons name="add" color={themeColors.onAccent} size={16} />
+            <AppIcon name="add" color={themeColors.onAccent} size={16} />
             <NoriText className="text-xs font-bold text-accent-on">{t('lists.new')}</NoriText>
           </View>
         </Pressable>
@@ -103,7 +103,7 @@ export const ManageListsSheet: React.FC = () => {
                 left={
                   <GestureDetector gesture={dragGesture}>
                     <View className="mr-1 items-center justify-center p-2">
-                      <MaterialIcons name="drag-handle" size={20} color={themeColors.contentMuted} />
+                      <AppIcon name="drag-handle" size={20} color={themeColors.contentMuted} />
                     </View>
                   </GestureDetector>
                 }
@@ -128,7 +128,7 @@ export const ManageListsSheet: React.FC = () => {
                     ]}
                     trigger={
                       <View className="rounded-full bg-muted p-2">
-                        <MaterialIcons name="more-vert" size={20} color={themeColors.contentMuted} />
+                        <AppIcon name="more-vert" size={20} color={themeColors.contentMuted} />
                       </View>
                     }
                   />
@@ -167,7 +167,7 @@ export const ManageListsSheet: React.FC = () => {
                       ]}
                       trigger={
                         <View className="rounded-full bg-muted p-2">
-                          <MaterialIcons name="more-vert" size={20} color={themeColors.contentMuted} />
+                          <AppIcon name="more-vert" size={20} color={themeColors.contentMuted} />
                         </View>
                       }
                     />

@@ -1,6 +1,6 @@
 import { Pressable, View } from 'react-native'
 import { NoriText } from '@/components/common/NoriText'
-import MaterialIcons, { type MaterialIconsIconName } from '@react-native-vector-icons/material-icons'
+import { AppIcon, type AppIconName } from '@/components/common/AppIcon'
 import { useTranslation } from 'react-i18next'
 import { useThemeColors, type ThemeColors } from '@/lib/theme'
 import type { SettingsActions } from '@/components/sheet/SettingsSheetSections'
@@ -15,7 +15,7 @@ const SectionCard: React.FC<{ title: string; children: React.ReactNode }> = ({ t
 )
 
 export const AboutRow: React.FC<{
-  icon: MaterialIconsIconName
+  icon: AppIconName
   title: string
   detail: string
   onPress?: () => void
@@ -29,13 +29,13 @@ export const AboutRow: React.FC<{
       className={`flex-row items-center gap-3 px-4 py-4 ${isLast ? '' : 'border-b-2 border-well'}`}
     >
       <View className="h-10 w-10 items-center justify-center rounded-2xl bg-well">
-        <MaterialIcons name={icon} color={themeColors.contentMuted} size={18} />
+        <AppIcon name={icon} color={themeColors.contentMuted} size={18} />
       </View>
       <View className="flex-1">
         <NoriText className="font-medium text-content">{title}</NoriText>
         <NoriText className="mt-1 text-sm leading-5 text-content-muted">{detail}</NoriText>
       </View>
-      {showChevron ? <MaterialIcons name="chevron-right" color={themeColors.contentMuted} size={20} /> : null}
+      {showChevron ? <AppIcon name="chevron-right" color={themeColors.contentMuted} size={20} /> : null}
     </View>
   )
 

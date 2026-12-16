@@ -1,7 +1,6 @@
 import { View } from 'react-native'
-import { AllBookmarksDrawer } from '@/components/drawer/AllBookmarksDrawer'
 import { BookmarkImportSheet } from '@/components/sheet/BookmarkImportSheet'
-import { BookmarkPager } from '@/components/home/BookmarkPager'
+import { HomeBookmarksView } from '@/components/home/HomeBookmarksView'
 import { BookmarkEditorSheet } from '@/components/sheet/BookmarkEditorSheet'
 import { ManageListsSheet } from '@/components/sheet/ManageListsSheet'
 import { RecentlyUsedSheet } from '@/components/sheet/RecentlyUsedSheet'
@@ -28,9 +27,8 @@ export function NoriHome({
 }) {
   const main = (
     <View className="flex-1">
-      <BookmarkPager
+      <HomeBookmarksView
         newBookmarkDefaults={newBookmarkDefaults}
-        menuItems={menuItems}
         onOpenSettings={onOpenSettings}
       />
     </View>
@@ -40,7 +38,6 @@ export function NoriHome({
     <View className="flex-1 bg-canvas">
       {renderMain ? renderMain(main) : main}
 
-      <AllBookmarksDrawer />
       <RecentlyUsedSheet />
       {settingsSheet}
       <ManageListsSheet />

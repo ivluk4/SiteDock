@@ -14,7 +14,7 @@ import { canLoadPagesForTitles } from '@/lib/rendered-titles'
 import { ui$ } from '@/states/ui'
 import { getMeta } from '@/lib/bookmark'
 import { getTagsByUse, getVisibleLists, normalizeTags } from '@/lib/nori-data'
-import MaterialIcons from '@react-native-vector-icons/material-icons'
+import { AppIcon } from '@/components/common/AppIcon'
 import { showToast } from '@/lib/toast'
 import { parseHttpUrl } from '@/lib/url'
 import { Choice } from '@/components/bookmark/PreviewSettings'
@@ -80,7 +80,7 @@ export const BookmarkEditorSheet: React.FC = () => {
   const [previewLoading, setPreviewLoading] = useState(false)
   const [previewError, setPreviewError] = useState('')
   const defaultImageSource = useValue(settings$.previewImageSource)
-  const previewMode = useValue(settings$.bookmarkView) === 'preview'
+  const previewMode = false
   useEffect(() => {
     if (editor?.url) return retainEditorPreview(editor.url)
   }, [editor?.url])
@@ -369,7 +369,7 @@ export const BookmarkEditorSheet: React.FC = () => {
                 ? t(`preview.${editor.previewSource}`)
                 : `${t('preview.default')} · ${t(`preview.${defaultImageSource}`)}`}
             </NoriText>
-            <MaterialIcons name={previewOpen ? 'expand-less' : 'expand-more'} size={20} color={themeColors.contentMuted} />
+            <AppIcon name={previewOpen ? 'expand-less' : 'expand-more'} size={20} color={themeColors.contentMuted} />
           </Pressable>
           {previewOpen ? <>
             {/* Two even rows rather than wrapped pills, which leave the last choice alone on a line. */}
@@ -393,7 +393,7 @@ export const BookmarkEditorSheet: React.FC = () => {
                   emptyImage={<View className="flex-1 items-center justify-center bg-muted">
                     {previewLoading
                       ? <ActivityIndicator color={themeColors.contentMuted} />
-                      : <MaterialIcons name="image-not-supported" size={24} color={themeColors.contentSubtle} />}
+                      : <AppIcon name="image-not-supported" size={24} color={themeColors.contentSubtle} />}
                   </View>}
                 />
               </View>
@@ -430,7 +430,7 @@ export const BookmarkEditorSheet: React.FC = () => {
                     accessibilityLabel={t('bookmarks.removeTag', { tag })}
                     className="min-h-[32px] min-w-[32px] items-center justify-center rounded-full active:bg-muted-strong"
                   >
-                    <MaterialIcons name="close" size={14} color={themeColors.contentMuted} />
+                    <AppIcon name="close" size={14} color={themeColors.contentMuted} />
                   </Pressable>
                 </View>
               ))}
@@ -556,7 +556,7 @@ function PreviewAction({ icon, label, accessibilityLabel, disabled, onPress }: {
       style={{ opacity: disabled ? 0.4 : 1 }}
     >
       <View className="h-8 w-8 items-center justify-center rounded-full bg-muted">
-        <MaterialIcons name={icon} size={18} color={themeColors.contentSecondary} />
+        <AppIcon name={icon} size={18} color={themeColors.contentSecondary} />
       </View>
       <NoriText numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} className="text-[11px] text-content-muted">
         {label}

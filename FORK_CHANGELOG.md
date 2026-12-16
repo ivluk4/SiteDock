@@ -33,6 +33,13 @@ File lưu log đơn giản để theo dõi:
 - **Xóa:** Trang Changelog và link sản phẩm/donate của app gốc (`lib/changelog*`, `lib/product-links.ts`, `components/sheet/SettingsSheetChangelog.tsx`) và tinh gọn `SettingsSheetAbout.tsx`, `SettingsSheet.tsx`.
 - **Sửa:** Đổi tên app thành **SiteDock** (`app.config.ts`, `package.json`, `SettingsSheetAbout.tsx`, `ShareImageSheet.tsx`, `useSettingsSheetActions.ts`).
 - **Sửa:** Thay toàn bộ bộ icon/splash của app (`assets/images/icon.png`, `adaptive-icon.png`, `monochrome-icon.png`, `splash-icon.png`) từ logo `.icns` mới và cập nhật `adaptiveIcon.backgroundColor` thành `#141414` trong `app.config.ts`.
+- **Sửa:** Xóa toàn bộ category (`STARTER_LISTS`) và site mẫu (`STARTER_BOOKMARKS`) mặc định khi cài app mới (`lib/nori-data.ts`, `states/settings.ts`), để mặc định trống hoàn toàn (không có tag, category hay site nào).
+- **Sửa:** Gộp giao diện drawer vuốt lên (tìm kiếm, sắp xếp, lọc category/tag, danh sách site) làm màn hình chính cố định (`components/home/HomeBookmarksView.tsx`, `components/drawer/AllBookmarksDrawerParts.tsx`, `components/home/NoriHome.tsx`, `app/index.tsx`), bỏ thao tác vuốt lên mở drawer và giữ thanh công cụ dưới (quản lý danh sách, lịch sử, thêm mới, cài đặt).
+- **Sửa:** Hiển thị mục ngôn ngữ hệ thống gọn thành `Hệ thống` thay vì `Hệ thống (Tiếng Việt)` trong `components/sheet/SettingsSheetPreferences.tsx`.
+- **Sửa:** Thay toàn bộ bộ icon giao diện từ `@react-native-vector-icons/material-icons` sang **Iconsax** (`iconsax-react-native`, style `Linear`) thông qua wrapper `components/common/AppIcon.tsx`.
+- **Sửa:** Đổi toàn bộ tên hiển thị `Nori` → `SiteDock` trong `locales/*.json` và tiêu đề file export HTML (`lib/bookmark-transfer.ts`).
+- **Xóa:** Tùy chọn bố cục **Xem trước** (`PreviewSettings`) và các tùy chọn nguồn ảnh xem trước trong `SettingsSheetPreferences.tsx`; cố định app luôn dùng bố cục **Gọn**.
+- **Sửa:** Sửa lỗi mất/cắt chữ khi tap active chip danh mục trên Android trong `components/list/ListChip.tsx` (dùng `NoriText` trực tiếp thay `Animated.Text` khi không dùng pager).
 
 <!--
 Mẫu ghi log theo ngày:

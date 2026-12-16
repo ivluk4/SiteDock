@@ -2,7 +2,7 @@ import { memo, useCallback, useEffect, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FlatList, Platform, View, useWindowDimensions, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native'
 import { NoriText } from '@/components/common/NoriText'
-import MaterialIcons from '@react-native-vector-icons/material-icons'
+import { AppIcon } from '@/components/common/AppIcon'
 import { useValue } from '@legendapp/state/react'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Animated, { useAnimatedRef } from 'react-native-reanimated'
@@ -56,7 +56,7 @@ const EmptyBookmarksState = memo(({ listName, iconColor }: { listName: string; i
   return (
     <View className="mb-8 items-center gap-4 rounded-[28px] border border-line bg-surface/90 px-6 py-8 dark:bg-surface/60">
       <View className="h-14 w-14 items-center justify-center rounded-[20px] border border-line bg-canvas dark:border-line-strong">
-        <MaterialIcons name="bookmark-border" size={26} color={iconColor} />
+        <AppIcon name="bookmark-border" size={26} color={iconColor} />
       </View>
       <View className="items-center gap-2">
         <NoriText className="text-base font-semibold text-content">{t('bookmarks.emptyListTitle', { name: listName })}</NoriText>
@@ -81,7 +81,7 @@ const EditModeHint = memo(({ iconColor, canReorder = true }: { iconColor: string
     <View className="mb-4 rounded-[20px] border border-accent-200 bg-accent-50 px-4 py-3 dark:border-accent-900/50 dark:bg-accent-950/20">
       <View className="flex-row items-center gap-3">
         <View className="h-8 w-8 items-center justify-center rounded-xl bg-accent-100 dark:bg-accent-900/30">
-          <MaterialIcons name="edit" size={16} color={iconColor} />
+          <AppIcon name="edit" size={16} color={iconColor} />
         </View>
         <View className="flex-1">
           <NoriText className="text-xs font-semibold text-accent-950 dark:text-accent-100">{t('bookmarks.editing')}</NoriText>

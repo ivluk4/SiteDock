@@ -1,5 +1,5 @@
 import { View } from 'react-native'
-import MaterialIcons from '@react-native-vector-icons/material-icons'
+import { AppIcon } from '@/components/common/AppIcon'
 import { useTranslation } from 'react-i18next'
 import { settings$ } from '@/states/settings'
 import { useThemeColors } from '@/lib/theme'
@@ -35,7 +35,7 @@ export const CustomAccentSwatch: React.FC<{
         className="h-6 w-6 items-center justify-center rounded-full border border-line"
         style={custom ? { backgroundColor: accentColor(accent, isDark ? 400 : 600) } : undefined}
       >
-        <MaterialIcons
+        <AppIcon
           name={custom ? 'check' : 'palette'}
           // The palette glyph needs more room than the presets' check mark.
           size={custom ? 14 : 18}

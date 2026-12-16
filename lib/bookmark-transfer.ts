@@ -99,8 +99,8 @@ export function exportBookmarksToHtml(lists: BookmarkListData[], bookmarks: Book
   const lines = [
     '<!DOCTYPE NETSCAPE-Bookmark-file-1>',
     '<META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=UTF-8">',
-    '<TITLE>Nori Bookmarks</TITLE>',
-    '<H1>Nori Bookmarks</H1>',
+    '<TITLE>SiteDock Bookmarks</TITLE>',
+    '<H1>SiteDock Bookmarks</H1>',
     '<DL><p>',
   ]
 

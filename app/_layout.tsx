@@ -33,7 +33,10 @@ LogBox.ignoreAllLogs()
 // Preview tiles read their saved preview from files, so on a cold start they first render without
 // an image and then fill in. Keep the splash up and the tiles unmounted until those reads are done
 // (capped at a second), so they mount with their preview and final size.
-const holdSplash = Platform.OS !== 'web' && settings$.bookmarkView.peek() === 'preview'
+if (settings$.bookmarkView.peek() !== 'compact') {
+  settings$.bookmarkView.set('compact')
+}
+const holdSplash = false
 if (holdSplash) void SplashScreen.preventAutoHideAsync().catch(() => {})
 
 const WARM_TIMEOUT_MS = 1000

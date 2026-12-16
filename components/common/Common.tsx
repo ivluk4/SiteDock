@@ -1,12 +1,12 @@
 import { type ReactNode } from 'react'
 import { Pressable, View } from 'react-native'
 import { NoriText } from '@/components/common/NoriText'
-import MaterialIcons, { type MaterialIconsIconName } from '@react-native-vector-icons/material-icons'
+import { AppIcon, type AppIconName } from '@/components/common/AppIcon'
 import { useThemeColors } from '@/lib/theme'
 import { Favicon } from '@/components/bookmark/Favicon'
 
 export const ActionChip: React.FC<{
-  icon: MaterialIconsIconName
+  icon: AppIconName
   label?: string
   onPress: () => void
   variant?: 'outline' | 'filled'
@@ -23,7 +23,7 @@ export const ActionChip: React.FC<{
       }`}
     >
       <View className="flex-row items-center gap-2">
-        <MaterialIcons name={icon} color={themeColors.contentInverse} size={18} />
+        <AppIcon name={icon} color={themeColors.contentInverse} size={18} />
         {label ? <NoriText className="text-sm font-medium text-content-inverse">{label}</NoriText> : null}
       </View>
     </Pressable>
@@ -38,7 +38,7 @@ export const SectionLabel: React.FC<{ title: string; subtitle?: string }> = ({ t
 )
 
 export const SettingsRow: React.FC<{
-  icon: MaterialIconsIconName
+  icon: AppIconName
   title: string
   description?: string
   value?: string
@@ -55,7 +55,7 @@ export const SettingsRow: React.FC<{
       }`}
     >
       <View className="h-10 w-10 items-center justify-center rounded-2xl bg-well">
-        <MaterialIcons name={icon} color={themeColors.contentMuted} size={18} />
+        <AppIcon name={icon} color={themeColors.contentMuted} size={18} />
       </View>
       <View className="flex-1">
         <View className="flex-row items-center gap-2">
@@ -111,7 +111,7 @@ export const ManageRow: React.FC<{
 }
 
 export const IconAction: React.FC<{
-  icon: MaterialIconsIconName
+  icon: AppIconName
   onPress: () => void
   tint?: 'default' | 'danger' | 'accent'
 }> = ({ icon, onPress, tint = 'default' }) => {
@@ -128,7 +128,7 @@ export const IconAction: React.FC<{
             : 'bg-muted'
       }`}
     >
-      <MaterialIcons
+      <AppIcon
         name={icon}
         size={16}
         color={

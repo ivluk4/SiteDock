@@ -1,7 +1,7 @@
 import React, { memo, useEffect, useRef, useState } from 'react'
 import { Modal, Platform, Pressable, ScrollView, View, useWindowDimensions } from 'react-native'
 import { NoriText } from '@/components/common/NoriText'
-import MaterialIcons from '@react-native-vector-icons/material-icons'
+import { AppIcon } from '@/components/common/AppIcon'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useThemeColors } from '@/lib/theme'
 import { useTranslation } from 'react-i18next'
@@ -89,7 +89,7 @@ const AnchorMenu: React.FC<{
                   }}
                 >
                   <View accessible={false} importantForAccessibility="no-hide-descendants">
-                    {action.icon ? <MaterialIcons name={action.icon} size={18} color={themeColors.contentMuted} /> : null}
+                    {action.icon ? <AppIcon name={action.icon} size={18} color={themeColors.contentMuted} /> : null}
                   </View>
                   <NoriText className="flex-1 text-sm" style={{ color: themeColors.content }}>
                     {action.label}
@@ -195,7 +195,7 @@ export const BookmarkTile = memo(({
           className="max-w-[70%] flex-row items-center gap-1.5 self-end rounded-xl bg-muted px-3 py-1.5"
           style={{ marginRight: 16, borderBottomLeftRadius: 0, borderBottomRightRadius: 0 }}
         >
-          <MaterialIcons name="sell" size={16} color={themeColors.contentSecondary} />
+          <AppIcon name="sell" size={16} color={themeColors.contentSecondary} />
           {/* Commas, not the middle dot that page titles often use as a separator. */}
           <NoriText className="shrink text-xs text-content-muted" numberOfLines={1}>
             {tags.slice(0, MAX_TILE_TAGS).join(', ')}
@@ -234,7 +234,7 @@ export const BookmarkTile = memo(({
           className="flex-row gap-1.5 self-start rounded-xl bg-accent-100 px-3 py-1.5 dark:bg-accent-950/40"
           style={{ marginLeft: 16, borderTopLeftRadius: 0, borderTopRightRadius: 0 }}
         >
-          <MaterialIcons name="edit-note" size={16} color={themeColors.contentSecondary} />
+          <AppIcon name="edit-note" size={16} color={themeColors.contentSecondary} />
           <NoriText className="shrink text-xs text-accent-900 dark:text-accent-100" numberOfLines={2}>
             {note}
           </NoriText>

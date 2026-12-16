@@ -1,5 +1,5 @@
 import { Platform, Pressable, View } from 'react-native'
-import MaterialIcons from '@react-native-vector-icons/material-icons'
+import { AppIcon } from '@/components/common/AppIcon'
 import { useThemeColors } from '@/lib/theme'
 import { useValue } from '@legendapp/state/react'
 import { useTranslation } from 'react-i18next'
@@ -36,7 +36,7 @@ export function TypographyRow() {
             onPress={() => adjust(-1)}
             className={`h-11 w-11 items-center justify-center rounded-full active:bg-muted ${scale <= MIN_FONT_SCALE ? 'opacity-40' : ''}`}
           >
-            <MaterialIcons name="remove" size={20} color={themeColors.contentMuted} />
+            <AppIcon name="remove" size={20} color={themeColors.contentMuted} />
           </Pressable>
           <NoriText
             accessible
@@ -79,7 +79,7 @@ export function TypographyRow() {
             onPress={() => adjust(1)}
             className={`h-11 w-11 items-center justify-center rounded-full active:bg-muted ${scale >= MAX_FONT_SCALE ? 'opacity-40' : ''}`}
           >
-            <MaterialIcons name="add" size={20} color={themeColors.contentMuted} />
+            <AppIcon name="add" size={20} color={themeColors.contentMuted} />
           </Pressable>
         </View>
       </View>

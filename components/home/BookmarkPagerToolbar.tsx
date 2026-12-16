@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { Pressable, View, useWindowDimensions, type LayoutChangeEvent } from 'react-native'
 import { NoriText } from '@/components/common/NoriText'
 import { useTranslation } from 'react-i18next'
-import MaterialIcons, { type MaterialIconsIconName } from '@react-native-vector-icons/material-icons'
+import { AppIcon, type AppIconName } from '@/components/common/AppIcon'
 import { useValue } from '@legendapp/state/react'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ui$ } from '@/states/ui'
@@ -12,7 +12,7 @@ import { showToast } from '@/lib/toast'
 import type { BookmarkPagerActions } from '@/components/home/BookmarkPagerParts'
 
 const ToolbarIconButton: React.FC<{
-  icon: MaterialIconsIconName
+  icon: AppIconName
   color: string
   label: string
   danger?: boolean
@@ -28,7 +28,7 @@ const ToolbarIconButton: React.FC<{
       danger ? 'active:bg-danger-100 dark:active:bg-danger-900/40' : 'active:bg-muted'
     }`}
   >
-    <MaterialIcons name={icon} size={22} color={color} />
+    <AppIcon name={icon} size={22} color={color} />
   </Pressable>
 )
 
@@ -106,7 +106,7 @@ export const BookmarkPagerToolbar: React.FC<{
           accessibilityRole="button"
           className="h-10 w-10 items-center justify-center rounded-full bg-accent-fill active:bg-accent-fill-pressed"
         >
-          <MaterialIcons name="add" size={22} color={themeColors.onAccent} />
+          <AppIcon name="add" size={22} color={themeColors.onAccent} />
         </Pressable>
         <ToolbarIconButton
           icon="edit"
@@ -143,7 +143,7 @@ export const BookmarkPagerToolbar: React.FC<{
           accessibilityRole="button"
           className={`min-h-10 py-2 min-w-0 shrink flex-row items-center gap-1 rounded-full px-2 active:bg-muted ${hasVisibleBookmarks ? '' : 'opacity-40'}`}
         >
-          <MaterialIcons
+          <AppIcon
             name={allVisibleSelected ? 'check-box' : 'check-box-outline-blank'}
             size={20}
             color={themeColors.content}
@@ -164,7 +164,7 @@ export const BookmarkPagerToolbar: React.FC<{
             }))}
             trigger={
               <View className="h-10 w-10 items-center justify-center rounded-full">
-                <MaterialIcons name="drive-file-move" size={22} color={themeColors.content} />
+                <AppIcon name="drive-file-move" size={22} color={themeColors.content} />
               </View>
             }
           />
@@ -206,7 +206,7 @@ export const BookmarkPagerToolbar: React.FC<{
           accessibilityRole="button"
           className="h-10 w-10 items-center justify-center rounded-full bg-accent-fill active:bg-accent-fill-pressed"
         >
-          <MaterialIcons name="check" size={20} color={themeColors.onAccent} />
+          <AppIcon name="check" size={20} color={themeColors.onAccent} />
         </Pressable>
       </GlassPill>
     </>

@@ -2,18 +2,16 @@ import { memo, useCallback, useEffect, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Pressable, ScrollView as NativeScrollView, View } from 'react-native'
 import { NoriText, NoriTextInput } from '@/components/common/NoriText'
-import MaterialIcons from '@react-native-vector-icons/material-icons'
+import { AppIcon } from '@/components/common/AppIcon'
 import { FlashList } from '@shopify/flash-list'
 import { GestureDetector } from 'react-native-gesture-handler'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useValue } from '@legendapp/state/react'
 import { bookmarks$, type BookmarkRecord } from '@/states/bookmarks'
-import { settings$ } from '@/states/settings'
-import { BookmarkTile } from '@/components/bookmark/BookmarkItem'
 import { lists$ } from '@/states/lists'
 import { type NouMenuItem, NouMenu } from '@/components/menu/NouMenu'
 import { ManageRow } from '@/components/common/Common'
-import { shareBookmarkImage } from '@/states/ui'
+import { shareBookmarkImage, ui$ } from '@/states/ui'
 import { BookmarkActionsMenu } from '@/components/bookmark/BookmarkActionsMenu'
 import { Favicon } from '@/components/bookmark/Favicon'
 import { ListChip } from '@/components/list/ListChip'
@@ -47,11 +45,12 @@ export interface DrawerPartsState {
   filterTags: string[]
   setFilterTags: (value: string[]) => void
   themeColors: ThemeColors
-  closeDrawerWithAnimation: () => void
-  closeDrawerGesture: any
-  closeDrawerPanGesture: any
-  scrollGesture: any
-  onScroll: (event: any) => void
+  bottomPadding?: number
+  closeDrawerWithAnimation?: () => void
+  closeDrawerGesture?: any
+  closeDrawerPanGesture?: any
+  scrollGesture?: any
+  onScroll?: (event: any) => void
   onOpen: (bookmark: BookmarkRecord) => void
   onEdit: (bookmark: BookmarkRecord) => void
   onCopyUrl: (bookmark: BookmarkRecord) => void
@@ -59,19 +58,7 @@ export interface DrawerPartsState {
   onDelete: (bookmark: BookmarkRecord) => void
 }
 
-const BookmarkItem = memo(({ bookmark, drawer }: { bookmark: BookmarkRecord; drawer: DrawerPartsState }) => {
-  const preview = useValue(settings$.bookmarkView) === 'preview'
-  if (preview) return <BookmarkTile
-    bookmark={bookmark}
-    preview
-    editMode={false}
-    onOpen={() => drawer.onOpen(bookmark)}
-    onEdit={() => drawer.onEdit(bookmark)}
-    onCopyUrl={() => drawer.onCopyUrl(bookmark)}
-    onShare={() => drawer.onShare(bookmark)}
-    onDelete={() => drawer.onDelete(bookmark)}
-  />
-  return (
+const BookmarkItem = memo(({ bookmark, drawer }: { bookmark: BookmarkRecord; drawer: DrawerPartsState }) => (
   <ManageRow
     title={bookmark.title}
     subtitle={bookmark.url}
@@ -95,14 +82,13 @@ const BookmarkItem = memo(({ bookmark, drawer }: { bookmark: BookmarkRecord; dra
         onDelete={() => drawer.onDelete(bookmark)}
         trigger={
           <View className="h-8 w-8 items-center justify-center rounded-full bg-muted">
-            <MaterialIcons name="more-vert" size={18} color={drawer.themeColors.contentMuted} />
+            <AppIcon name="more-vert" size={18} color={drawer.themeColors.contentMuted} />
           </View>
         }
       />
     }
   />
-)
-})
+))
 BookmarkItem.displayName = 'BookmarkItem'
 
 const ListSeparator = memo(() => <View style={{ height: 12 }} />)
@@ -125,14 +111,16 @@ export const DrawerHeader: React.FC<{ drawer: DrawerPartsState }> = ({ drawer })
 
   return (
     <View className="mb-6 flex-row items-center gap-3">
-      <Pressable
-        onPress={drawer.closeDrawerWithAnimation}
-        className="h-10 w-10 items-center justify-center rounded-full border border-line bg-surface"
-      >
-        <MaterialIcons name="arrow-back" size={20} color={drawer.themeColors.contentMuted} />
-      </Pressable>
+      {drawer.closeDrawerWithAnimation ? (
+        <Pressable
+          onPress={drawer.closeDrawerWithAnimation}
+          className="h-10 w-10 items-center justify-center rounded-full border border-line bg-surface"
+        >
+          <AppIcon name="arrow-back" size={20} color={drawer.themeColors.contentMuted} />
+        </Pressable>
+      ) : null}
       <View className="min-h-12 py-2 flex-1 flex-row items-center gap-2 rounded-2xl border border-line bg-surface px-4">
-        <MaterialIcons name="search" size={20} color={drawer.themeColors.contentMuted} />
+        <AppIcon name="search" size={20} color={drawer.themeColors.contentMuted} />
         <NoriTextInput
           value={drawer.searchQuery}
           onChangeText={drawer.setSearchQuery}
@@ -143,14 +131,23 @@ export const DrawerHeader: React.FC<{ drawer: DrawerPartsState }> = ({ drawer })
           autoCapitalize="none"
           autoCorrect={false}
         />
+        {drawer.searchQuery ? (
+          <Pressable
+            onPress={() => drawer.setSearchQuery('')}
+            accessibilityLabel={t('common.clear')}
+            hitSlop={8}
+          >
+            <AppIcon name="close" size={18} color={drawer.themeColors.contentMuted} />
+          </Pressable>
+        ) : null}
       </View>
       <NouMenu
         items={sortMenuItems}
         trigger={
           <View className="min-h-12 py-2 flex-row items-center gap-1.5 rounded-2xl border border-line bg-surface px-3">
-            <MaterialIcons name="sort" size={18} color={drawer.themeColors.contentMuted} />
+            <AppIcon name="sort" size={18} color={drawer.themeColors.contentMuted} />
             <NoriText className="text-sm font-medium text-content-secondary">{sortLabel}</NoriText>
-            <MaterialIcons name="arrow-drop-down" size={18} color={drawer.themeColors.contentMuted} />
+            <AppIcon name="arrow-drop-down" size={18} color={drawer.themeColors.contentMuted} />
           </View>
         }
       />
@@ -163,21 +160,34 @@ export const DrawerFilterChips: React.FC<{ drawer: DrawerPartsState }> = ({ draw
   const lists = useValue(lists$.lists)
   const visibleLists = getVisibleLists(lists)
 
+  const chipRow = (
+    <NativeScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2">
+      <ListChip name={t('bookmarks.all')} isActive={drawer.filterListId === 'all'} onPress={() => drawer.setFilterListId('all')} />
+      {visibleLists.map((list) => (
+        <ListChip
+          key={list.id}
+          name={list.name}
+          isActive={drawer.filterListId === list.id}
+          onPress={() => drawer.setFilterListId(list.id)}
+        />
+      ))}
+      <Pressable
+        onPress={() => ui$.listEditor.set({ name: '' })}
+        className="min-h-[36px] py-2 flex-row items-center gap-1.5 rounded-full border border-dashed border-line-strong bg-transparent px-4"
+      >
+        <AppIcon name="add" size={16} color={drawer.themeColors.contentSubtle} />
+        <NoriText className="text-sm font-medium text-content-secondary">
+          {t('lists.new')}
+        </NoriText>
+      </Pressable>
+    </NativeScrollView>
+  )
+
   return (
     <View className="mb-6">
-      <GestureDetector gesture={drawer.closeDrawerGesture}>
-        <NativeScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2">
-          <ListChip name={t('bookmarks.all')} isActive={drawer.filterListId === 'all'} onPress={() => drawer.setFilterListId('all')} />
-          {visibleLists.map((list) => (
-            <ListChip
-              key={list.id}
-              name={list.name}
-              isActive={drawer.filterListId === list.id}
-              onPress={() => drawer.setFilterListId(list.id)}
-            />
-          ))}
-        </NativeScrollView>
-      </GestureDetector>
+      {drawer.closeDrawerGesture ? (
+        <GestureDetector gesture={drawer.closeDrawerGesture}>{chipRow}</GestureDetector>
+      ) : chipRow}
     </View>
   )
 }
@@ -216,29 +226,33 @@ export const DrawerTagChips: React.FC<{ drawer: DrawerPartsState }> = ({ drawer 
     return null
   }
 
+  const tagRow = (
+    <NativeScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2">
+      {tags.map((tag) => {
+        const isActive = drawer.filterTags.includes(tag)
+        return (
+          <Pressable
+            key={tag}
+            onPress={() => toggleTag(tag)}
+            className={`min-h-[32px] py-1.5 flex-row items-center gap-1 rounded-full border px-3.5 ${
+              isActive
+                ? 'border-accent-300 bg-accent-50 dark:border-accent-800/60 dark:bg-accent-950/40'
+                : 'border-line'
+            }`}
+          >
+            <NoriText className={`text-xs font-bold ${isActive ? 'text-accent-500' : 'text-content-subtle'}`}>#</NoriText>
+            <NoriText className={`text-sm font-medium ${isActive ? 'text-accent-700 dark:text-accent-300' : 'text-content-muted'}`}>{tag}</NoriText>
+          </Pressable>
+        )
+      })}
+    </NativeScrollView>
+  )
+
   return (
     <View className="mb-6">
-      <GestureDetector gesture={drawer.closeDrawerGesture}>
-        <NativeScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2">
-          {tags.map((tag) => {
-            const isActive = drawer.filterTags.includes(tag)
-            return (
-              <Pressable
-                key={tag}
-                onPress={() => toggleTag(tag)}
-                className={`min-h-[32px] py-1.5 flex-row items-center gap-1 rounded-full border px-3.5 ${
-                  isActive
-                    ? 'border-accent-300 bg-accent-50 dark:border-accent-800/60 dark:bg-accent-950/40'
-                    : 'border-line'
-                }`}
-              >
-                <NoriText className={`text-xs font-bold ${isActive ? 'text-accent-500' : 'text-content-subtle'}`}>#</NoriText>
-                <NoriText className={`text-sm font-medium ${isActive ? 'text-accent-700 dark:text-accent-300' : 'text-content-muted'}`}>{tag}</NoriText>
-              </Pressable>
-            )
-          })}
-        </NativeScrollView>
-      </GestureDetector>
+      {drawer.closeDrawerGesture ? (
+        <GestureDetector gesture={drawer.closeDrawerGesture}>{tagRow}</GestureDetector>
+      ) : tagRow}
     </View>
   )
 }
@@ -295,34 +309,40 @@ export const DrawerBookmarkResults: React.FC<{ drawer: DrawerPartsState }> = ({ 
     <BookmarkItem bookmark={bookmark} drawer={drawer} />
   ), [drawer])
   const renderScrollComponent = useCallback((props: any) => (
-    <GestureDetector gesture={drawer.scrollGesture}>
+    drawer.scrollGesture ? (
+      <GestureDetector gesture={drawer.scrollGesture}>
+        <NativeScrollView {...props} />
+      </GestureDetector>
+    ) : (
       <NativeScrollView {...props} />
-    </GestureDetector>
+    )
   ), [drawer.scrollGesture])
 
-  return (
-    <GestureDetector gesture={drawer.closeDrawerPanGesture}>
-      {filteredBookmarks.length > 0 ? (
-        <View collapsable={false} className="flex-1">
-          <FlashList
-            data={filteredBookmarks}
-            renderItem={renderBookmarkRow}
-            keyExtractor={(item) => item.id}
-            contentContainerStyle={{ paddingBottom: insets.bottom + 48 }}
-            ItemSeparatorComponent={ListSeparator}
-            showsVerticalScrollIndicator={false}
-            onScroll={drawer.onScroll}
-            scrollEventThrottle={16}
-            renderScrollComponent={renderScrollComponent}
-          />
-        </View>
-      ) : (
-        <View className="flex-1 items-center py-20">
-          <MaterialIcons name="search-off" size={48} color={drawer.themeColors.contentSubtle} />
-          <NoriText className="mt-4 text-base font-medium text-content-secondary">{t('bookmarks.noSearchResults')}</NoriText>
-          <NoriText className="mt-1 text-sm text-content-muted">{t('bookmarks.noSearchResultsHint')}</NoriText>
-        </View>
-      )}
-    </GestureDetector>
+  const content = filteredBookmarks.length > 0 ? (
+    <View collapsable={false} className="flex-1">
+      <FlashList
+        data={filteredBookmarks}
+        renderItem={renderBookmarkRow}
+        keyExtractor={(item) => item.id}
+        contentContainerStyle={{ paddingBottom: drawer.bottomPadding ?? insets.bottom + 48 }}
+        ItemSeparatorComponent={ListSeparator}
+        showsVerticalScrollIndicator={false}
+        onScroll={drawer.onScroll}
+        scrollEventThrottle={16}
+        renderScrollComponent={renderScrollComponent}
+      />
+    </View>
+  ) : (
+    <View className="flex-1 items-center py-20">
+      <AppIcon name="search-off" size={48} color={drawer.themeColors.contentSubtle} />
+      <NoriText className="mt-4 text-base font-medium text-content-secondary">{t('bookmarks.noSearchResults')}</NoriText>
+      <NoriText className="mt-1 text-sm text-content-muted">{t('bookmarks.noSearchResultsHint')}</NoriText>
+    </View>
   )
+
+  return drawer.closeDrawerPanGesture ? (
+    <GestureDetector gesture={drawer.closeDrawerPanGesture}>
+      {content}
+    </GestureDetector>
+  ) : content
 }

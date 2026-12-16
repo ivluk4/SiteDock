@@ -3,7 +3,7 @@ import { type ReactNode, useCallback, useEffect, useState } from 'react'
 import { Modal, Platform, Pressable, View, useWindowDimensions, type DimensionValue } from 'react-native'
 import { NoriText } from '@/components/common/NoriText'
 import { useTranslation } from 'react-i18next'
-import MaterialIcons from '@react-native-vector-icons/material-icons'
+import { AppIcon } from '@/components/common/AppIcon'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useThemeColors } from '@/lib/theme'
 import { ActionSnackbar } from '@/components/common/ActionSnackbar'
@@ -40,7 +40,7 @@ export const FullScreenModal: React.FC<{
                   accessibilityRole="button"
                   className="rounded-full bg-muted p-2 active:bg-muted-strong"
                 >
-                  <MaterialIcons name="close" color={themeColors.contentMuted} size={20} />
+                  <AppIcon name="close" color={themeColors.contentMuted} size={20} />
                 </Pressable>
               ) : (
                 <View className="h-10 w-10" />
@@ -238,7 +238,7 @@ export const Sheet: React.FC<{
                           accessibilityRole="button"
                           className="rounded-full bg-muted p-2 active:bg-muted-strong"
                         >
-                          <MaterialIcons name="close" color={themeColors.contentMuted} size={20} />
+                          <AppIcon name="close" color={themeColors.contentMuted} size={20} />
                         </Pressable>
                       ) : null}
                     </View>
