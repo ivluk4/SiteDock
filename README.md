@@ -1,79 +1,63 @@
-# <img src="assets/images/icon.png" align="top" height="44"> Nori
+<div align="center">
+  <img src="assets/images/icon.png" alt="SiteDock Logo" width="88" height="88" />
+  <h1>SiteDock</h1>
+  <p>
+    <strong>A fast, local-first Android bookmark manager and launcher.</strong><br />
+    Clean, offline-ready organization without accounts, cloud sync, or clutter.
+  </p>
+  <p>
+    <img src="https://img.shields.io/badge/Platform-Android_(arm64--v8a)-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Platform" />
+    <img src="https://img.shields.io/badge/Storage-100%25_Local-10B981?style=flat-square" alt="Storage" />
+    <img src="https://img.shields.io/badge/License-AGPL--3.0-blue?style=flat-square" alt="License" />
+  </p>
+  <p>
+    <sub>Forked with respect from <a href="https://github.com/nonbili/Nori"><strong>Nori</strong></a> by <a href="https://github.com/nonbili"><strong>nonbili</strong></a> (AGPL-3.0).</sub>
+  </p>
+</div>
 
-Nori is a bookmark manager and launcher.
-
-Install from App Store, Google Play, or download APK from GitHub.
-
-[<img src="https://img.shields.io/badge/App_Store-0D96F6?style=for-the-badge&logo=app-store&logoColor=white"
-      alt="Get it on App Store"
-      height="50">](https://apps.apple.com/us/app/nori-bookmark-manager/id6761264972)
-[<img src="https://img.shields.io/badge/Google_Play-01875f?style=for-the-badge&logo=google-play"
-      alt="Get it on Google Play"
-      hspace="16"
-      height="50">](https://play.google.com/store/apps/details?id=jp.nonbili.nori)
-[<img src="https://img.shields.io/badge/GitHub%20Releases-100000?style=for-the-badge&logo=github"
-      alt="Get it on GitHub"
-      height="50">](https://github.com/nonbili/Nori/releases/latest)
-
-The browser extension is on Firefox Add-ons and the Chrome Web Store.
-
-[<img src="https://img.shields.io/badge/Firefox_Add--ons-FF7139?style=for-the-badge&logo=firefox-browser&logoColor=white"
-      alt="Get it on Firefox Add-ons"
-      height="50">](https://addons.mozilla.org/addon/nori/)
-[<img src="https://img.shields.io/badge/Chrome_Web_Store-4285F4?style=for-the-badge&logo=google-chrome&logoColor=white"
-      alt="Get it on Chrome Web Store"
-      hspace="16"
-      height="50">](https://chromewebstore.google.com/detail/nori/ojgmnocnegcbhlmfoackgoocnjbfejpg)
-
-<details>
-<summary>AppImage notes</summary>
-
-The Linux AppImage and tarball use the system WebKit, so they need GTK 3 and
-`webkit2gtk-4.1` installed (`libwebkit2gtk-4.1-0` on Debian/Ubuntu,
-`webkit2gtk4.1` on Fedora, `webkit2gtk-4.1` on Arch).
-
-The AppImage does not update itself from inside the app. It carries update
-information instead, so AppImageUpdate, Gear Lever or AppImageLauncher can
-update it in place.
-
-</details>
+---
 
 ## Features
 
-- Organize bookmarks with lists, tags, and notes
-- Browse rich previews or a compact list
-- Find links with search and tag filters
-- Move, hide, share, or delete bookmarks in batches
-- Save links directly from other apps
-- Customize themes and accent colors
-- Keep bookmarks locally, with optional paid sync across devices
+- **Unified Home Screen**: Instant search, sorting (newest, oldest, A–Z, Z–A), category filter chips, and a clean compact list — no extra gestures needed.
+- **Categories & Notes**: Organize bookmarks into custom lists, reorder or hide lists, and attach personal notes.
+- **Clean Start**: Starts completely empty by default with zero preloaded categories or sites.
+- **100% Local & Private**: All bookmarks, history, and preferences stay on your device (MMKV storage). No login, no cloud sync, no telemetry.
+- **Quick Share & History**: Save links directly from Android's share sheet and quickly revisit recently opened sites.
+- **Import & Export**: Import/export bookmarks via standard Netscape HTML, plain text, or full JSON backup.
+- **Appearance & Customization**: Light, Dark, and AMOLED themes, accent colors (including Android dynamic wallpaper colors), font size/family controls, **Iconsax** icons, and 10 popular languages.
 
-## How it works
+## How It Works
 
-- Android opens bookmarks through Custom Tabs via `expo-web-browser`.
-- iOS opens bookmarks through the native browser sheet from the same API.
+- On Android, bookmarks open via **Chrome Custom Tabs** (`NoriBrowser`) or directly in your **system default browser** (configurable in Settings).
 
-## Screenshots
+---
 
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" alt="Rich bookmark previews and notes" width="240"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" alt="Cover images, tags, and personal notes" width="240"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" alt="Bookmark search and tag filters" width="240"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" alt="Theme and accent customization" width="240"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5.png" alt="Batch bookmark organization" width="240">
+## Development & Build
 
-## Development
+### Prerequisites
+
+- [Bun](https://bun.sh/) & Node.js LTS
+- Android SDK & NDK (for native Android builds)
+
+### Run locally
 
 ```sh
 bun install
 bun run start
 ```
 
-### Browser extension
-
-Nori also includes a local-first Chrome and Firefox extension whose popup mirrors the Android app: lists, search drawer, history, list management and settings all live in the popup. Install it from
-[Firefox Add-ons](https://addons.mozilla.org/addon/nori/) or the
-[Chrome Web Store](https://chromewebstore.google.com/detail/nori/ojgmnocnegcbhlmfoackgoocnjbfejpg), or build it locally:
+### Build Android Release APK (`arm64-v8a`)
 
 ```sh
-cd extension
-bun run dev
-bun run dev:firefox
-bun run check
-bun run build:all
+cd android
+./gradlew assembleRelease
 ```
+
+---
+
+## Credits & License
+
+- **Original Project**: [Nori](https://github.com/nonbili/Nori) created by **[nonbili](https://github.com/nonbili)** — huge thanks to the original author for building a clean, thoughtful open-source foundation.
+- **Fork Changes**: See [FORK_CHANGELOG.md](FORK_CHANGELOG.md) for a full log of features added, modified, or removed in **SiteDock**.
+- **License**: Distributed under the **GNU Affero General Public License v3.0 (AGPL-3.0)**. See [LICENSE](LICENSE) for details.

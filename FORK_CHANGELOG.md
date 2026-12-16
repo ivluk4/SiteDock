@@ -45,6 +45,8 @@ File lưu log đơn giản để theo dõi:
 - **Sửa:** Tinh gọn giao diện phần **Giao diện (Appearance)** trong `SettingsSheetPreferences.tsx` và `TypographyRow.tsx` (bỏ các dòng mô tả thừa ở Theme/Accent/Màu hệ thống, thu nhỏ swatch màu, đưa `Font` cùng hàng với 3 nút chọn, bỏ khung preview chữ và chỉ hiện nút đặt lại font khi có chỉnh sửa).
 - **Xóa:** Tính năng **Tag** trên giao diện (hàng chip lọc `#tag` ở màn hình chính, ô nhập/gợi ý tag trong `BookmarkEditorSheet.tsx`, `TagSuggestionMenu.tsx`, tùy chọn tag trong `ShareImageSheet.tsx` và `BookmarkItem.tsx`).
 - **Sửa:** Tối ưu hiệu năng cuộn `FlashList` trong `AllBookmarksDrawerParts.tsx` và `Favicon.tsx` (ổn định props cho `memo(BookmarkItem)`, thêm `recyclingKey` + `cachePolicy="memory-disk"` cho favicon, bỏ `renderScrollComponent`/`onScroll` thừa, thêm `drawDistance={400}`).
+- **Sửa:** Cấu hình Android build chỉ biên dịch kiến trúc `arm64-v8a` (`android/app/build.gradle`, `android/gradle.properties`) để giảm thời gian build và bỏ các ABI không cần thiết.
+- **Sửa:** Viết lại `README.md` phù hợp với **SiteDock** (Android local-only, bỏ link/screenshot app gốc không còn dùng) và giữ phần ghi nhận tác giả gốc **nonbili / Nori** theo giấy phép AGPL-3.0.
 
 <!--
 Mẫu ghi log theo ngày:
