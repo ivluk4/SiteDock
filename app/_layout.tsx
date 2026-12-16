@@ -36,6 +36,12 @@ LogBox.ignoreAllLogs()
 if (settings$.bookmarkView.peek() !== 'compact') {
   settings$.bookmarkView.set('compact')
 }
+if (settings$.quickSaveSharedLinks.peek()) {
+  settings$.setQuickSaveSharedLinks(false)
+}
+if (settings$.showFavicon.peek() === false) {
+  settings$.setShowFavicon(true)
+}
 const holdSplash = false
 if (holdSplash) void SplashScreen.preventAutoHideAsync().catch(() => {})
 

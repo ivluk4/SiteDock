@@ -243,7 +243,7 @@
       "defaultBrowser": "Mở liên kết bằng trình duyệt mặc định",
       "defaultBrowserHint": "Mở liên kết trong ứng dụng trình duyệt.",
       "showFavicon": "Hiện biểu tượng trang web (favicon)",
-      "showFaviconHint": "Hiện biểu tượng trang thay cho logo SiteDock.",
+      "showFaviconHint": "Hiển thị icon của trang web.",
       "quickShare": "Lưu nhanh các liên kết được chia sẻ",
       "quickShareHint": "Lưu liên kết được chia sẻ mà không chọn danh sách.",
       "loadPagesForTitles": "Tải trang để lấy tiêu đề",

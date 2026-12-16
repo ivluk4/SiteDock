@@ -243,7 +243,7 @@
       "defaultBrowser": "Открывать ссылки в браузере по умолчанию",
       "defaultBrowserHint": "Открывать ссылки в браузере.",
       "showFavicon": "Показывать значки сайтов",
-      "showFaviconHint": "Значки сайтов вместо логотипа SiteDock.",
+      "showFaviconHint": "Показывать иконки сайтов.",
       "quickShare": "Быстрое сохранение ссылок",
       "quickShareHint": "Сохранять ссылки без выбора списка.",
       "loadPagesForTitles": "Загружать страницы для заголовков",

@@ -242,7 +242,7 @@
       "defaultBrowser": "Abrir enlaces en el navegador predeterminado",
       "defaultBrowserHint": "Abre los enlaces en tu navegador.",
       "showFavicon": "Mostrar favicon",
-      "showFaviconHint": "Muestra iconos de sitios en vez del logo de SiteDock.",
+      "showFaviconHint": "Mostrar iconos de sitios.",
       "quickShare": "Guardar enlaces compartidos rápido",
       "quickShareHint": "Guarda enlaces compartidos sin elegir lista.",
       "loadPagesForTitles": "Cargar páginas para obtener títulos",

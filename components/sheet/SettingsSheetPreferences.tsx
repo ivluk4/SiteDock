@@ -6,7 +6,6 @@ import { useValue } from '@legendapp/state/react'
 import { useTranslation } from 'react-i18next'
 import { SegmentedOption } from '@/components/common/Common'
 import { NouMenu, type NouMenuItem } from '@/components/menu/NouMenu'
-import { lists$ } from '@/states/lists'
 import { settings$ } from '@/states/settings'
 import { useAppColorScheme, useThemeColors } from '@/lib/theme'
 import { ACCENT_IDS, SYSTEM_ACCENT, accentColor, isCustomAccent, normalizeAccent } from '@/lib/accent'
@@ -15,7 +14,6 @@ import { AboutRow } from '@/components/sheet/SettingsSheetAbout'
 import { TypographyRow } from '@/components/sheet/TypographyRow'
 import { CustomAccentPanel, CustomAccentSwatch } from '@/components/sheet/CustomAccent'
 import { languageNativeNames, supportedI18nLanguages } from '@/lib/language'
-import { getVisibleLists } from '@/lib/nori-data'
 import { canLoadPagesForTitles } from '@/lib/rendered-titles'
 
 /**
@@ -32,9 +30,6 @@ export const SectionCard: React.FC<{ title: string; children: ReactNode }> = ({ 
   </View>
 )
 
-const quickSaveTargetListId = (listId: string, visibleLists: { id: string }[]) =>
-  visibleLists.some((list) => list.id === listId) ? listId : ''
-
 export const ExperienceSection: React.FC<{
   onOpenAppearance: () => void
   /** What "follow the system" resolves to; each shell reads it its own way. */
@@ -45,12 +40,7 @@ export const ExperienceSection: React.FC<{
   const openInSystemBrowser = useValue(settings$.openInSystemBrowser)
   const loadPagesForTitles = useValue(settings$.loadPagesForTitles)
   const newBookmarksAtTop = useValue(settings$.newBookmarksAtTop)
-  const quickSaveSharedLinks = useValue(settings$.quickSaveSharedLinks)
-  const quickSaveShareListId = useValue(settings$.quickSaveShareListId)
   const selectedLanguage = useValue(settings$.language)
-  const lists = useValue(lists$.lists)
-  const visibleLists = getVisibleLists(lists)
-  const quickShareTargetList = visibleLists.find((list) => list.id === quickSaveShareListId) || visibleLists[0]
 
   const toLanguageLabel = (code: string) => languageNativeNames[code as keyof typeof languageNativeNames] || code
   const activeLanguage = selectedLanguage ?? (systemLanguage in languageNativeNames ? systemLanguage : 'en')
@@ -61,18 +51,6 @@ export const ExperienceSection: React.FC<{
     selected: activeLanguage === lang,
     handler: () => settings$.setLanguage(lang),
   }))
-  const quickShareListMenuItems: NouMenuItem[] = visibleLists.map((list) => ({
-    label: list.name,
-    selected: quickShareTargetList?.id === list.id,
-    handler: () => settings$.setQuickSaveShareListId(list.id),
-  }))
-  const toggleQuickShare = () => {
-    const nextEnabled = !quickSaveSharedLinks
-    if (nextEnabled && !quickSaveTargetListId(quickSaveShareListId, visibleLists)) {
-      settings$.setQuickSaveShareListId(visibleLists[0]?.id || '')
-    }
-    settings$.setQuickSaveSharedLinks(nextEnabled)
-  }
 
   return (
     <SectionCard title={t('settings.experience.label')}>
@@ -126,66 +104,27 @@ export const ExperienceSection: React.FC<{
       </View>
       {/* Opening links and receiving shares are the browser's or the OS's job on the web shells. */}
       {Platform.OS !== 'web' ? (
-        <>
-          <View className="border-b-2 border-well px-4 py-4">
-            <View className="flex-row items-center gap-3">
-              <View className="h-10 w-10 items-center justify-center rounded-2xl bg-well">
-                <AppIcon name="open-in-browser" color={themeColors.contentMuted} size={18} />
-              </View>
-              <View className="flex-1">
-                <NoriText className="font-medium text-content">
-                  {t('settings.experience.defaultBrowser')}
-                </NoriText>
-                <NoriText className="mt-1 text-sm leading-5 text-content-muted">
-                  {t('settings.experience.defaultBrowserHint')}
-                </NoriText>
-              </View>
-              <Pressable
-                onPress={() => settings$.setOpenInSystemBrowser(!openInSystemBrowser)}
-                className={`h-8 w-14 rounded-full p-1 ${openInSystemBrowser ? 'bg-accent-500' : 'bg-muted-strong'}`}
-              >
-                <View className={`h-6 w-6 rounded-full bg-white ${openInSystemBrowser ? 'ml-auto' : ''}`} />
-              </Pressable>
+        <View className="border-b-2 border-well px-4 py-4">
+          <View className="flex-row items-center gap-3">
+            <View className="h-10 w-10 items-center justify-center rounded-2xl bg-well">
+              <AppIcon name="open-in-browser" color={themeColors.contentMuted} size={18} />
             </View>
-          </View>
-          <View className="border-b-2 border-well px-4 py-4">
-            <View className="flex-row items-center gap-3">
-              <View className="h-10 w-10 items-center justify-center rounded-2xl bg-well">
-                <AppIcon name="save-alt" color={themeColors.contentMuted} size={18} />
-              </View>
-              <View className="flex-1">
-                <NoriText className="font-medium text-content">
-                  {t('settings.experience.quickShare')}
-                </NoriText>
-                <NoriText className="mt-1 text-sm leading-5 text-content-muted">
-                  {t('settings.experience.quickShareHint')}
-                </NoriText>
-              </View>
-              <Pressable
-                onPress={toggleQuickShare}
-                disabled={visibleLists.length === 0}
-                className={`h-8 w-14 rounded-full p-1 ${quickSaveSharedLinks ? 'bg-accent-500' : 'bg-muted-strong'} disabled:opacity-50`}
-              >
-                <View className={`h-6 w-6 rounded-full bg-white ${quickSaveSharedLinks ? 'ml-auto' : ''}`} />
-              </Pressable>
+            <View className="flex-1">
+              <NoriText className="font-medium text-content">
+                {t('settings.experience.defaultBrowser')}
+              </NoriText>
+              <NoriText className="mt-1 text-sm leading-5 text-content-muted">
+                {t('settings.experience.defaultBrowserHint')}
+              </NoriText>
             </View>
-            {quickSaveSharedLinks ? (
-              <View className="mt-3 flex-row justify-end">
-                <NouMenu
-                  trigger={
-                    <View className="flex-row items-center gap-1 rounded-full border border-line-strong bg-well px-3 py-1.5">
-                      <NoriText className="text-sm font-medium text-content-secondary">
-                        {quickShareTargetList?.name || t('lists.unknown')}
-                      </NoriText>
-                      <AppIcon name="keyboard-arrow-down" size={16} color={themeColors.contentMuted} />
-                    </View>
-                  }
-                  items={quickShareListMenuItems}
-                />
-              </View>
-            ) : null}
+            <Pressable
+              onPress={() => settings$.setOpenInSystemBrowser(!openInSystemBrowser)}
+              className={`h-8 w-14 rounded-full p-1 ${openInSystemBrowser ? 'bg-accent-500' : 'bg-muted-strong'}`}
+            >
+              <View className={`h-6 w-6 rounded-full bg-white ${openInSystemBrowser ? 'ml-auto' : ''}`} />
+            </Pressable>
           </View>
-        </>
+        </View>
       ) : null}
       <View className="border-b-2 border-well px-4 py-4">
         <View className="flex-row items-center gap-3">
@@ -214,7 +153,6 @@ export const AppearanceSection: React.FC = () => {
   const { t } = useTranslation()
   const themeColors = useThemeColors()
   const theme = useValue(settings$.theme)
-  const showFavicon = useValue(settings$.showFavicon)
   return (
     <View className="overflow-hidden rounded-[24px] bg-surface">
       <View className="border-b-2 border-well px-4 py-3.5">
@@ -249,27 +187,6 @@ export const AppearanceSection: React.FC = () => {
       </View>
       <AccentRow />
       <TypographyRow />
-      <View className="px-4 py-4">
-        <View className="flex-row items-center gap-3">
-          <View className="h-10 w-10 items-center justify-center rounded-2xl bg-well">
-            <AppIcon name="image" color={themeColors.contentMuted} size={18} />
-          </View>
-          <View className="flex-1">
-            <NoriText className="font-medium text-content">
-              {t('settings.experience.showFavicon')}
-            </NoriText>
-            <NoriText className="mt-1 text-sm leading-5 text-content-muted">
-              {t('settings.experience.showFaviconHint')}
-            </NoriText>
-          </View>
-          <Pressable
-            onPress={() => settings$.setShowFavicon(showFavicon === false)}
-            className={`h-8 w-14 rounded-full p-1 ${showFavicon !== false ? 'bg-accent-500' : 'bg-muted-strong'}`}
-          >
-            <View className={`h-6 w-6 rounded-full bg-white ${showFavicon !== false ? 'ml-auto' : ''}`} />
-          </Pressable>
-        </View>
-      </View>
     </View>
   )
 }

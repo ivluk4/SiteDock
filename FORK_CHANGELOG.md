@@ -47,6 +47,9 @@ File lưu log đơn giản để theo dõi:
 - **Sửa:** Tối ưu hiệu năng cuộn `FlashList` trong `AllBookmarksDrawerParts.tsx` và `Favicon.tsx` (ổn định props cho `memo(BookmarkItem)`, thêm `recyclingKey` + `cachePolicy="memory-disk"` cho favicon, bỏ `renderScrollComponent`/`onScroll` thừa, thêm `drawDistance={400}`).
 - **Sửa:** Cấu hình Android build chỉ biên dịch kiến trúc `arm64-v8a` (`android/app/build.gradle`, `android/gradle.properties`) để giảm thời gian build và bỏ các ABI không cần thiết.
 - **Sửa:** Viết lại `README.md` phù hợp với **SiteDock** (Android local-only, bỏ link/screenshot app gốc không còn dùng) và giữ phần ghi nhận tác giả gốc **nonbili / Nori** theo giấy phép AGPL-3.0.
+- **Xóa:** Tùy chọn **Quick save shared links** (`quickSaveSharedLinks`) trong `SettingsSheetPreferences.tsx` và tắt tự động lưu ngầm không chọn danh sách trong `app/_layout.tsx` (khi chia sẻ link từ trình duyệt luôn hiện hộp chọn danh mục như bình thường).
+- **Xóa:** Tùy chọn **Show favicon** trong `SettingsSheetPreferences.tsx` và luôn bật hiển thị favicon trang web (`app/_layout.tsx`).
+- **Sửa:** Giới hạn vùng bấm mở trang ở mỗi item trong `AllBookmarksDrawerParts.tsx` — chỉ nhấn vào **icon**, **tiêu đề** hoặc **link URL** mới mở trang, nhấn vào khoảng trống của thẻ sẽ không mở nhầm.
 
 <!--
 Mẫu ghi log theo ngày:

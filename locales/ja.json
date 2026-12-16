@@ -243,7 +243,7 @@
       "defaultBrowser": "デフォルトのブラウザでリンクを開く",
       "defaultBrowserHint": "ブラウザアプリでリンクを開きます。",
       "showFavicon": "ファビコンを表示",
-      "showFaviconHint": "SiteDock のロゴの代わりにサイトアイコンを表示。",
+      "showFaviconHint": "サイトのアイコンを表示します。",
       "quickShare": "共有リンクをクイック保存",
       "quickShareHint": "リストを選ばずに共有リンクを保存します。",
       "loadPagesForTitles": "ページを読み込んでタイトルを取得",

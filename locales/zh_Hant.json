@@ -242,7 +242,7 @@
       "defaultBrowser": "在預設瀏覽器中開啟連結",
       "defaultBrowserHint": "改用瀏覽器 App 開啟連結。",
       "showFavicon": "顯示網站圖示",
-      "showFaviconHint": "顯示網站圖示，而非 SiteDock 標誌。",
+      "showFaviconHint": "顯示網站圖示。",
       "quickShare": "快速儲存分享連結",
       "quickShareHint": "無需選擇清單即可儲存分享的連結。",
       "loadPagesForTitles": "載入網頁以取得標題",

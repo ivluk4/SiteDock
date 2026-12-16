@@ -11,7 +11,6 @@ import { bookmarks$, type BookmarkRecord } from '@/states/bookmarks'
 import { lists$ } from '@/states/lists'
 import { settings$ } from '@/states/settings'
 import { type NouMenuItem, NouMenu } from '@/components/menu/NouMenu'
-import { ManageRow } from '@/components/common/Common'
 import { shareBookmarkImage, ui$ } from '@/states/ui'
 import { BookmarkActionsMenu } from '@/components/bookmark/BookmarkActionsMenu'
 import { Favicon } from '@/components/bookmark/Favicon'
@@ -77,10 +76,8 @@ const BookmarkItem = memo(({
   onShare: (bookmark: BookmarkRecord) => void
   onDelete: (bookmark: BookmarkRecord) => void
 }) => (
-  <ManageRow
-    title={bookmark.title}
-    subtitle={bookmark.url}
-    left={
+  <View className="flex-row items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-3">
+    <Pressable onPress={() => onOpen(bookmark)} className="active:opacity-70">
       <Favicon
         iconUrl={bookmark.icon}
         pageUrl={bookmark.url}
@@ -91,9 +88,22 @@ const BookmarkItem = memo(({
         fallbackColor={iconSubtleColor}
         wrapperClassName="items-center justify-center overflow-hidden rounded-xl bg-muted"
       />
-    }
-    onPress={() => onOpen(bookmark)}
-    actions={
+    </Pressable>
+    <View className="flex-1 items-start">
+      <Pressable onPress={() => onOpen(bookmark)} className="max-w-full active:opacity-70">
+        <NoriText className="text-sm font-medium text-content" numberOfLines={1}>
+          {bookmark.title}
+        </NoriText>
+      </Pressable>
+      {bookmark.url ? (
+        <Pressable onPress={() => onOpen(bookmark)} className="mt-1 max-w-full active:opacity-70">
+          <NoriText className="text-xs text-content-subtle" numberOfLines={1}>
+            {bookmark.url}
+          </NoriText>
+        </Pressable>
+      ) : null}
+    </View>
+    <View className="flex-row items-center gap-1.5">
       <BookmarkActionsMenu
         onEdit={() => onEdit(bookmark)}
         onCopyUrl={() => onCopyUrl(bookmark)}
@@ -106,8 +116,8 @@ const BookmarkItem = memo(({
           </View>
         }
       />
-    }
-  />
+    </View>
+  </View>
 ))
 BookmarkItem.displayName = 'BookmarkItem'
 
