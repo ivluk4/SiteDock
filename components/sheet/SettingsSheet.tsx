@@ -10,10 +10,9 @@ import { ui$ } from '@/states/ui'
 import { useThemeColors } from '@/lib/theme'
 import { resolveI18nLanguageFromExpoLocale } from '@/lib/i18n'
 import { Sheet } from '@/components/modal/BaseModal'
-import { SyncSettingsSections, TransferSection } from '@/components/sheet/SettingsSheetSections'
+import { TransferSection } from '@/components/sheet/SettingsSheetSections'
 import { AppearanceSection, ExperienceSection } from '@/components/sheet/SettingsSheetPreferences'
 import { AboutSettingsSection, SettingsAboutPage } from '@/components/sheet/SettingsSheetAbout'
-import { SettingsChangelogPage } from '@/components/sheet/SettingsSheetChangelog'
 import { useSettingsSheetActions } from '@/components/sheet/useSettingsSheetActions'
 import { version as appVersion } from '@/package.json'
 
@@ -23,7 +22,7 @@ export const SettingsSheet: React.FC = () => {
   const visible = useValue(ui$.settingsSheetOpen)
   const scrollOffset = useSharedValue(0)
   const scrollRef = useRef<React.ElementRef<typeof ScrollView>>(null)
-  const [page, setPage] = useState<'home' | 'appearance' | 'about' | 'changelog'>('home')
+  const [page, setPage] = useState<'home' | 'appearance' | 'about'>('home')
   const settingsActions = useSettingsSheetActions()
   const systemLanguage = resolveI18nLanguageFromExpoLocale(useLocales()[0]) || 'en'
 
@@ -45,10 +44,9 @@ export const SettingsSheet: React.FC = () => {
   const actions = {
     ...settingsActions,
     onOpenAbout: () => setPage('about'),
-    onOpenChangelog: () => setPage('changelog'),
   }
 
-  const goBack = () => setPage(page === 'changelog' ? 'about' : 'home')
+  const goBack = () => setPage('home')
 
   const headerLeft =
     page === 'home' ? undefined : (
@@ -70,9 +68,7 @@ export const SettingsSheet: React.FC = () => {
           ? t('settings.appearance.label')
           : page === 'about'
             ? t('settings.about.label')
-            : page === 'changelog'
-              ? t('settings.changelog.label')
-              : t('settings.title')
+            : t('settings.title')
       }
       height="85%"
       onClose={onClose}
@@ -92,13 +88,10 @@ export const SettingsSheet: React.FC = () => {
       >
         {page === 'appearance' ? (
           <AppearanceSection />
-        ) : page === 'changelog' ? (
-          <SettingsChangelogPage appVersion={appVersion} />
         ) : page === 'about' ? (
-          <SettingsAboutPage appVersion={appVersion} actions={actions} />
+          <SettingsAboutPage appVersion={appVersion} />
         ) : (
           <>
-            <SyncSettingsSections actions={actions} />
             <ExperienceSection onOpenAppearance={() => setPage('appearance')} systemLanguage={systemLanguage} />
             <TransferSection actions={actions} />
             <AboutSettingsSection appVersion={appVersion} actions={actions} />

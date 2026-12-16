@@ -5,11 +5,11 @@ import { version, versionCode, buildNumber } from './package.json'
 
 module.exports = ({ config }: { config: ExpoConfig }) => {
   return {
-    name: 'Nori',
-    slug: 'nori',
+    name: 'SiteDock',
+    slug: 'sitedock',
     version,
     icon: './assets/images/icon.png',
-    scheme: 'nori',
+    scheme: 'sitedock',
     userInterfaceStyle: 'automatic',
     newArchEnabled: true,
     ios: {

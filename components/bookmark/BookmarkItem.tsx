@@ -10,12 +10,7 @@ import { type NouMenuItem } from '@/components/menu/NouMenu'
 import { Favicon } from './Favicon'
 import { BookmarkPreviewContent } from './BookmarkPreviewContent'
 import { getNote, getTags } from '@/lib/nori-data'
-import { socialTarget } from '@/lib/social-post'
-import { saveSocialPostOrCapture } from '@/lib/social-post-save'
-import { showToast } from '@/lib/toast'
 import { shareBookmarkImage } from '@/states/ui'
-import * as Clipboard from 'expo-clipboard'
-import { SavedSocialPost, useSavedSocialPost } from './SavedSocialPost'
 
 const AnchorMenu: React.FC<{
   visible: boolean
@@ -146,21 +141,9 @@ export const BookmarkTile = memo(({
   const themeColors = useThemeColors()
   const note = getNote(bookmark)
   const tags = getTags(bookmark)
-  // Only preview cards grow to fit a post: compact rows have a fixed height the list relies on.
-  const savedPost = useSavedSocialPost(preview ? bookmark.url : '')
-  const showPost = Boolean(savedPost && !previewHeight)
-  const [savingPost, setSavingPost] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [anchor, setAnchor] = useState<{ x: number; y: number; width: number; height: number } | null>(null)
   const tileRef = useRef< React.ComponentRef<typeof View> >(null)
-  const isMounted = useRef(true)
-
-  useEffect(() => {
-    isMounted.current = true
-    return () => {
-      isMounted.current = false
-    }
-  }, [])
 
   const titleClassName = selected
     ? 'text-accent-900 dark:text-accent-100'
@@ -200,27 +183,9 @@ export const BookmarkTile = memo(({
     onShare,
     onShareImage: shareBookmarkImage(bookmark),
     // A saved post replaces the screenshot, and saving it again would only repeat the capture.
-    onLoadPreview: savedPost ? undefined : onLoadPreview,
+    onLoadPreview,
     onDelete,
   }, t)
-  const postText = savedPost ? [savedPost.post.title?.text, savedPost.post.richText?.text || savedPost.post.text].filter(Boolean).join('\n\n') : ''
-  // Before "Copy URL" (after Edit), so the two copy actions sit together with the post's text first.
-  if (postText) actions.splice(1, 0, {
-    label: t('socialPost.copyText'), icon: 'content-copy',
-    handler: () => {
-      void Clipboard.setStringAsync(postText)
-      showToast(t('socialPost.textCopied'))
-    },
-  })
-  if (socialTarget(bookmark.url) && !savedPost) actions.splice(actions.length - 1, 0, {
-    label: t(savingPost ? 'socialPost.saving' : 'socialPost.save'), icon: 'download',
-    handler: () => {
-      if (savingPost) return
-      setSavingPost(true)
-      void saveSocialPostOrCapture(bookmark.url, t, { isCurrent: () => isMounted.current })
-        .finally(() => { if (isMounted.current) setSavingPost(false) })
-    },
-  })
 
   return (
     <View className="w-full">
@@ -254,7 +219,7 @@ export const BookmarkTile = memo(({
               : 'border-transparent bg-surface'
           } ${isDragging ? 'opacity-50' : ''}`}
         >
-          {showPost && savedPost ? <SavedSocialPost key={`${savedPost.savedAt}:${savedPost.postId || ''}:${savedPost.fetchedAt || ''}`} post={savedPost.post} /> : preview ? <BookmarkPreviewContent reordering={!!previewHeight} bookmark={bookmark} titleClassName={titleClassName} /> : <>
+          {preview ? <BookmarkPreviewContent reordering={!!previewHeight} bookmark={bookmark} titleClassName={titleClassName} /> : <>
             <Favicon iconUrl={bookmark.icon} pageUrl={bookmark.url} slotSize={24} iconSize={20} />
             <NoriText className={`flex-1 text-sm font-medium ${titleClassName}`} numberOfLines={1}>
               {bookmark.title}

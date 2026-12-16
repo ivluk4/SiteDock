@@ -1,6 +1,5 @@
 import { fetchPreviewImage } from './preview-image'
 import { getPreviewMeta } from './bookmark'
-import { MAX_POST_ASSETS, socialAssetKey, socialKey, socialTarget } from './social-post'
 import { readPreview, peekPreview, writePreview, prunePreviews } from './bookmark-preview-storage'
 import {
   blockedPreviewStatus,
@@ -76,10 +75,6 @@ function keysForUrls(urls: string[]) {
     try {
       next.add(previewKey(url, 'page-image'))
       next.add(previewKey(url, 'screenshot'))
-      if (socialTarget(url)) {
-        next.add(socialKey(url))
-        for (let i = 0; i < MAX_POST_ASSETS; i++) next.add(socialAssetKey(url, i))
-      }
     } catch {}
   }
   return next

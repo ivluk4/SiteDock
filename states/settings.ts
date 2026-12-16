@@ -23,13 +23,8 @@ export interface Settings {
   bookmarkColumns: 1 | 2
   loadPagesForTitles: boolean
   newBookmarksAtTop: boolean
-  /** Desktop only: closing the window leaves the app running behind its tray icon. */
-  closeToTray: boolean
-  checkForUpdatesOnStartup: boolean
   quickSaveSharedLinks: boolean
   quickSaveShareListId: string
-  /** Save the post behind each new SNS bookmark on this device. Paid accounts also sync it. */
-  autoSaveSocialPosts: boolean
   /** Whether the editor's image options were left open, to open them that way next time. */
   editorPreviewOpen: boolean
 }
@@ -45,10 +40,8 @@ interface Store extends Settings {
   setBookmarkColumns: (columns: 1 | 2) => void
   setLoadPagesForTitles: (enabled: boolean) => void
   setNewBookmarksAtTop: (enabled: boolean) => void
-  setCloseToTray: (enabled: boolean) => void
   setQuickSaveSharedLinks: (enabled: boolean) => void
   setQuickSaveShareListId: (id: string) => void
-  setAutoSaveSocialPosts: (enabled: boolean) => void
 }
 
 const themes: Settings['theme'][] = [null, 'light', 'dark', 'amoled']
@@ -70,11 +63,8 @@ export const settings$: Observable<Store> = observable<Store>({
   bookmarkColumns: 2,
   loadPagesForTitles: false,
   newBookmarksAtTop: true,
-  closeToTray: true,
-  checkForUpdatesOnStartup: true,
   quickSaveSharedLinks: false,
   quickSaveShareListId: '',
-  autoSaveSocialPosts: true,
   editorPreviewOpen: false,
   cycleTheme: () => {
     const current = settings$.theme.get()
@@ -108,17 +98,11 @@ export const settings$: Observable<Store> = observable<Store>({
   setNewBookmarksAtTop: (enabled) => {
     settings$.newBookmarksAtTop.set(enabled)
   },
-  setCloseToTray: (enabled) => {
-    settings$.closeToTray.set(enabled)
-  },
   setQuickSaveSharedLinks: (enabled) => {
     settings$.quickSaveSharedLinks.set(enabled)
   },
   setQuickSaveShareListId: (id) => {
     settings$.quickSaveShareListId.set(id)
-  },
-  setAutoSaveSocialPosts: (enabled) => {
-    settings$.autoSaveSocialPosts.set(enabled)
   },
 })
 

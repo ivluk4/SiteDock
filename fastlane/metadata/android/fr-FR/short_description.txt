@@ -1,1 +1,0 @@
-Gestionnaire de favoris et lecture différée : liens, aperçus, tags et notes

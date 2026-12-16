@@ -1,1 +1,0 @@
-- Fix newly added list not rendered issue

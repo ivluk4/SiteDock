@@ -1,4 +1,3 @@
-import type { SocialPostRef } from '@/lib/social-post-sync'
 import { observable, observe, syncState, type Observable } from '@legendapp/state'
 import { updatePreviewBookmarks } from '@/lib/bookmark-preview'
 import { previewKey } from '@/lib/bookmark-preview-types'
@@ -21,10 +20,9 @@ import {
   normalizeBookmarks,
   patchRowState,
   withScreenshotRef,
-  withSocialPostRef,
   type BookmarkRecordData,
 } from '@/lib/nori-data'
-import type { ScreenshotRef } from '@/lib/screenshot-sync'
+import type { ScreenshotRef } from '@/lib/bookmark-preview-types'
 
 export type BookmarkRecord = BookmarkRecordData
 
@@ -43,7 +41,6 @@ interface Store {
   add: (draft: BookmarkDraft) => string | null
   update: (id: string, draft: Partial<BookmarkDraft>) => void
   setScreenshot: (ids: string[], ref: ScreenshotRef) => void
-  setSocialPost: (ids: string[], ref: SocialPostRef) => void
   remove: (id: string) => void
   removeMany: (ids: string[]) => void
   restoreMany: (bookmarks: BookmarkRecord[]) => void
@@ -98,9 +95,6 @@ export const bookmarks$: Observable<Store> = observable<Store>({
   },
   setScreenshot: (ids, ref) => {
     bookmarks$.bookmarks.set(withScreenshotRef(bookmarks$.bookmarks.peek(), ids, ref))
-  },
-  setSocialPost: (ids, ref) => {
-    bookmarks$.bookmarks.set(withSocialPostRef(bookmarks$.bookmarks.peek(), ids, ref))
   },
   update: (id, draft) => {
     const items = bookmarks$.bookmarks.get()

@@ -21,9 +21,6 @@ import { Choice } from '@/components/bookmark/PreviewSettings'
 import { BookmarkPreviewContent } from '@/components/bookmark/BookmarkPreviewContent'
 import { loadBookmarkPreview, previewSource } from '@/lib/bookmark-preview'
 import { enrichSavedBookmark } from '@/lib/saved-bookmark-metadata'
-import { autoSaveSocialPost } from '@/lib/social-post-autosave'
-import { useSavedSocialPost } from '@/components/bookmark/SavedSocialPost'
-import { saveSocialPostOrCapture } from '@/lib/social-post-save'
 import { previewPageDriver } from '@/lib/preview-page'
 import { TagSuggestionMenu } from '@/components/sheet/TagSuggestionMenu'
 
@@ -84,22 +81,6 @@ export const BookmarkEditorSheet: React.FC = () => {
   const [previewError, setPreviewError] = useState('')
   const defaultImageSource = useValue(settings$.previewImageSource)
   const previewMode = useValue(settings$.bookmarkView) === 'preview'
-  // A saved post takes the preview image's place on the card, so its image settings would change nothing.
-  const savedPost = useSavedSocialPost(previewMode ? editor?.url ?? '' : '')
-  // Which bookmark's refresh is running: the sheet stays mounted, so another bookmark may be open by
-  // the time it ends.
-  const [refreshing, setRefreshing] = useState<string | null>(null)
-  const refreshKey = editor ? `${editor.id ?? ''}\n${editor.url}` : null
-  const activeKey = useRef(refreshKey)
-  activeKey.current = refreshKey
-  const refreshingPost = refreshing !== null && refreshing === refreshKey
-  const refreshPost = (url: string) => {
-    const key = refreshKey
-    if (key === null) return
-    setRefreshing(key)
-    void saveSocialPostOrCapture(url, t, { refresh: true, isCurrent: () => activeKey.current === key })
-      .finally(() => setRefreshing((value) => (value === key ? null : value)))
-  }
   useEffect(() => {
     if (editor?.url) return retainEditorPreview(editor.url)
   }, [editor?.url])
@@ -296,7 +277,6 @@ export const BookmarkEditorSheet: React.FC = () => {
     settings$.setLastSelectedListId(payload.listId)
     ui$.bookmarkEditor.set(null)
     if (resolveAfterSaving && savedId) void enrichSavedBookmark(savedId)
-    if (!editor.id && savedId) autoSaveSocialPost(savedId)
   }
 
   const refreshPreview = async () => {
@@ -375,23 +355,7 @@ export const BookmarkEditorSheet: React.FC = () => {
             className={INPUT_CLASS}
           />
         </View>
-        {previewMode && savedPost ? <View className="min-h-[36px] flex-row items-center gap-2">
-          <NoriText className="flex-1 text-xs font-medium uppercase tracking-[0.12em] text-content-subtle">{t('socialPost.savedPost')}</NoriText>
-          <NoriText numberOfLines={1} className="shrink text-sm text-content-muted">
-            {t('socialPost.savedOn', { date: new Date(savedPost.savedAt).toLocaleDateString(i18n.language.replace('_', '-'), { year: 'numeric', month: 'short', day: 'numeric' }) })}
-          </NoriText>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('socialPost.refresh')}
-            disabled={refreshingPost}
-            onPress={() => refreshPost(editor.url)}
-            className="min-h-[32px] flex-row items-center gap-1 rounded-full bg-muted px-3 active:bg-muted-strong"
-            style={{ opacity: refreshingPost ? 0.5 : 1 }}
-          >
-            {refreshingPost ? <ActivityIndicator size="small" color={themeColors.contentMuted} /> : <MaterialIcons name="refresh" size={16} color={themeColors.contentMuted} />}
-            <NoriText className="text-sm font-medium text-content-secondary">{t('socialPost.refresh')}</NoriText>
-          </Pressable>
-        </View> : previewMode ? <View className="gap-3">
+        {previewMode ? <View className="gap-3">
           <Pressable
             accessibilityRole="button"
             accessibilityState={{ expanded: previewOpen }}

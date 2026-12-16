@@ -1,6 +1,5 @@
-import type { SocialPostRef } from './social-post-sync'
 import { getGoogleFavicon } from './favicon'
-import type { ScreenshotRef } from './screenshot-sync'
+import type { ScreenshotRef } from './bookmark-preview-types'
 
 export type BookmarkSortOrder = 'manual' | 'newest' | 'oldest' | 'az' | 'za'
 
@@ -405,19 +404,10 @@ export function withScreenshotRef<T extends { id: string; url: string; updatedAt
   return withObjectRef(rows, ids, 'screenshot', screenshot)
 }
 
-/** Private SNS capture references use the same timestamp and URL rules as screenshots. */
-export function withSocialPostRef<T extends { id: string; url: string; updatedAt: string; json: RowJsonState }>(
-  rows: T[],
-  ids: string[],
-  ref: SocialPostRef,
-) {
-  return withObjectRef(rows, ids, 'socialPost', ref)
-}
-
 function withObjectRef<T extends { id: string; url: string; updatedAt: string; json: RowJsonState }>(
   rows: T[],
   ids: string[],
-  field: 'screenshot' | 'socialPost',
+  field: 'screenshot',
   ref: { url: string; savedAt: number },
 ) {
   // An upload can finish after sync brought a newer pointer from another device.

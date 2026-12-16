@@ -1,4 +1,4 @@
-import { SCREENSHOT_QUALITY, SCREENSHOT_WIDTH } from './screenshot-sync'
+import { SCREENSHOT_QUALITY, SCREENSHOT_WIDTH } from './bookmark-preview-types'
 
 // Runs in the extension's service worker too, so it cannot use the DOM.
 export async function shrinkScreenshot(imageUri: string) {

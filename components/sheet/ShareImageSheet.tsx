@@ -15,8 +15,6 @@ import { useTranslation } from 'react-i18next'
 import { Sheet } from '@/components/modal/BaseModal'
 import { NoriText } from '@/components/common/NoriText'
 import { Favicon } from '@/components/bookmark/Favicon'
-import { SavedSocialPost, useSavedSocialPostState } from '@/components/bookmark/SavedSocialPost'
-import { ImageLoadTrackerContext, type ImageLoadTracker } from '@/components/bookmark/imageLoadTracker'
 import { loadBookmarkPreview, previewSource, shownPreview, type BookmarkPreview } from '@/lib/bookmark-preview'
 import { previewKey } from '@/lib/bookmark-preview-types'
 import { getImageRatio } from '@/lib/preview-layout'
@@ -52,7 +50,7 @@ const savedImageName = () => {
   const pad = (n: number) => String(n).padStart(2, '0')
   const date = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}`
   const time = `${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`
-  return `Nori-${date}-${time}.png`
+  return `SiteDock-${date}-${time}.png`
 }
 
 type CardScheme = 'light' | 'dark'
@@ -141,32 +139,13 @@ function ShareCard({ bookmark, onReady, includeNote, includeTags, scheme, still 
   still: boolean
 }) {
   const themeColors = useThemeColors()
-  const { saved: savedPost, settled } = useSavedSocialPostState(bookmark.url)
-  // The post's images, counted from mount until each has drawn, so Share waits for all of them.
-  const pending = useRef(new Set<object>()).current
-  const [loadedCount, setLoadedCount] = useState(0)
-  const tracker = useMemo<ImageLoadTracker>(() => ({
-    start: (id) => { pending.add(id) },
-    finish: (id) => { if (pending.delete(id)) setLoadedCount((count) => count + 1) },
-  }), [pending])
   const note = includeNote ? getNote(bookmark) : ''
   const tags = includeTags ? getTags(bookmark) : []
-
-  useEffect(() => {
-    if (savedPost && pending.size === 0) onReady()
-  }, [savedPost, loadedCount, pending, onReady])
 
   return (
     <View className="gap-3 bg-canvas p-5" style={{ width: CARD_WIDTH }}>
       <View className="overflow-hidden rounded-2xl bg-surface">
-        {savedPost ? (
-          <ImageLoadTrackerContext.Provider value={tracker}>
-            <SavedSocialPost post={savedPost.post} still={still} />
-          </ImageLoadTrackerContext.Provider>
-        ) : (
-          // Until the saved post has been read, the page card must not say the card is ready: the post may yet replace it.
-          <PageCard bookmark={bookmark} onReady={settled ? onReady : noop} />
-        )}
+        <PageCard bookmark={bookmark} onReady={onReady} />
       </View>
       {note ? (
         <View className={`flex-row gap-2 rounded-2xl px-4 py-3 ${scheme === 'dark' ? 'bg-accent-950/40' : 'bg-accent-100'}`}>
@@ -318,7 +297,7 @@ export function ShareImageSheet() {
       await FileSystem.moveAsync({ from: captured, to: uri })
       // Android puts a plain save loose in DCIM/; an album keeps them together in Pictures/Nori/.
       // iOS has no such folder to find: a plain save lands in Recents.
-      if (Platform.OS === 'android') await Album.create('Nori', [uri])
+      if (Platform.OS === 'android') await Album.create('SiteDock', [uri])
       else await MediaLibrary.saveToLibraryAsync(uri)
       showToast(t('bookmarks.imageSaved'))
     } catch {

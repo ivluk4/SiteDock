@@ -1,5 +1,6 @@
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator'
-import { base64ToBytes, SCREENSHOT_QUALITY, SCREENSHOT_WIDTH } from './screenshot-sync'
+import { SCREENSHOT_QUALITY, SCREENSHOT_WIDTH } from './bookmark-preview-types'
+import { base64ToBytes } from './utils'
 
 export async function shrinkScreenshot(imageUri: string) {
   const context = ImageManipulator.manipulate(imageUri)

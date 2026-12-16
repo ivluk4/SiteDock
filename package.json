@@ -1,9 +1,5 @@
 {
-  "workspaces": [
-    "extension",
-    "desktop/frontend"
-  ],
-  "name": "nori",
+  "name": "sitedock",
   "private": true,
   "main": "expo-router/entry",
   "version": "0.2.9",
@@ -14,8 +10,7 @@
     "android": "expo run:android",
     "tokens": "bun scripts/build-tokens.ts",
     "ios": "expo run:ios",
-    "lint": "expo lint",
-    "test:sync:local": "bun scripts/test-sync-local.ts"
+    "lint": "expo lint"
   },
   "dependencies": {
     "@expo/ui": "~58.0.20",
@@ -25,7 +20,6 @@
     "@react-native-vector-icons/material-icons": "^13.1.2",
     "@react-native/assets-registry": "0.88.0",
     "@shopify/flash-list": "2.3.2",
-    "@supabase/supabase-js": "^2.93.3",
     "cheerio": "^1.1.0",
     "expo": "~58.0.14",
     "expo-build-properties": "~58.0.11",

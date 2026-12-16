@@ -1,4 +1,3 @@
-import type { SavedPost } from './social-post'
 import { parseHttpUrl } from './url'
 
 export type PreviewSource = 'page-image' | 'screenshot' | 'none'
@@ -20,14 +19,11 @@ export function blockedPreviewStatus(status?: number) {
   return status === 401 || status === 403 || status === 406 || status === 429 || status === 503
 }
 export interface BookmarkPreview {
-  /** Only on a `socialKey` record: the archived post, whose images are separate records. */
-  savedPost?: SavedPost
   description: string
   imageUrl: string
   imageUri: string
   savedAt: number
   retryAfter?: number
-  /** The account a screenshot belongs to, since the cache is shared and keyed by URL alone. */
   owner?: string
 }
 export function previewSource(value: unknown, fallback: PreviewSource = 'page-image'): PreviewSource {
@@ -50,3 +46,12 @@ export function previewHeight(fontScale: number, systemFontScale = 1, rem = 16) 
 export function previewSourceOverride(value: unknown): PreviewSource | undefined {
   return value === 'page-image' || value === 'screenshot' || value === 'none' ? value : undefined
 }
+
+export interface ScreenshotRef {
+  path: string
+  savedAt: number
+  url: string
+}
+
+export const SCREENSHOT_WIDTH = 640
+export const SCREENSHOT_QUALITY = 0.7

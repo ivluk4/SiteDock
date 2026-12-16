@@ -1,10 +1,9 @@
-import { Linking, Pressable, View } from 'react-native'
+import { Pressable, View } from 'react-native'
 import { NoriText } from '@/components/common/NoriText'
 import MaterialIcons, { type MaterialIconsIconName } from '@react-native-vector-icons/material-icons'
 import { useTranslation } from 'react-i18next'
 import { useThemeColors, type ThemeColors } from '@/lib/theme'
 import type { SettingsActions } from '@/components/sheet/SettingsSheetSections'
-import { DONATE_LINKS, REPO_URL } from '@/lib/product-links'
 
 const SectionCard: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
   <View className="gap-3">
@@ -51,57 +50,22 @@ export const AboutRow: React.FC<{
   )
 }
 
-export const SettingsAboutPage: React.FC<{ appVersion: string; actions: SettingsActions }> = ({
+export const SettingsAboutPage: React.FC<{ appVersion: string }> = ({
   appVersion,
-  actions,
 }) => {
   const { t } = useTranslation()
   const themeColors = useThemeColors()
 
   return (
-    <>
-      <View className="overflow-hidden rounded-[24px] bg-surface">
-        <AboutRow
-          icon="info-outline"
-          title={t('settings.about.version')}
-          detail={`v${appVersion}`}
-          themeColors={themeColors}
-        />
-        <AboutRow
-          icon="history"
-          title={t('settings.changelog.label')}
-          detail={t('settings.changelog.hint')}
-          onPress={actions.onOpenChangelog}
-          themeColors={themeColors}
-          isLast
-        />
-      </View>
-
-      <SectionCard title={t('settings.about.code')}>
-        <AboutRow
-          icon="code"
-          title="GitHub"
-          detail="github.com/nonbili/Nori"
-          onPress={() => void Linking.openURL(REPO_URL)}
-          themeColors={themeColors}
-          isLast
-        />
-      </SectionCard>
-
-      <SectionCard title={t('settings.about.donate')}>
-        {DONATE_LINKS.map((item, index) => (
-          <AboutRow
-            key={item.url}
-            icon="favorite-outline"
-            title={item.label}
-            detail={item.detail}
-            onPress={() => void Linking.openURL(item.url)}
-            isLast={index === DONATE_LINKS.length - 1}
-            themeColors={themeColors}
-          />
-        ))}
-      </SectionCard>
-    </>
+    <View className="overflow-hidden rounded-[24px] bg-surface">
+      <AboutRow
+        icon="info-outline"
+        title="SiteDock"
+        detail={`v${appVersion}`}
+        themeColors={themeColors}
+        isLast
+      />
+    </View>
   )
 }
 
