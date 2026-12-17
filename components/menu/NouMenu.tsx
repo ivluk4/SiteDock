@@ -116,7 +116,7 @@ export const NouMenu: React.FC<{
           <View className="flex-1" pointerEvents="box-none">
             <NativePressable className="absolute inset-0" onPress={closeMenu} />
             <View
-              className="absolute rounded-xl border py-2"
+              className="absolute rounded-lg border py-2"
               accessibilityViewIsModal={true}
               style={{
                 top,

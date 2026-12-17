@@ -95,7 +95,8 @@
     "editHint": "Kéo để sắp xếp lại. Nhấn vào dấu trang để thao tác nhanh.",
     "editHintNoReorder": "Nhấn vào dấu trang để thao tác nhanh.",
     "hiddenInList": "Đã ẩn trong danh sách này",
-    "hiddenInListHint": "Nhấn vào dấu trang để hiển thị lại."
+    "hiddenInListHint": "Nhấn vào dấu trang để hiển thị lại.",
+    "checkSite": "Kiểm tra site"
   },
   "lists": {
     "edit": "Chỉnh sửa danh sách",
@@ -274,7 +275,6 @@
       "fontSerif": "Có chân",
       "fontMonospace": "Đơn cách",
       "fontPreview": "Hãy tạo không gian quen thuộc. Dấu trang của bạn, theo cách của bạn.",
-      "fontReset": "Đặt lại cài đặt phông chữ",
       "fontDecrease": "Giảm cỡ chữ",
       "fontIncrease": "Tăng cỡ chữ"
     },
@@ -301,6 +301,7 @@
     }
   },
   "common": {
+    "cancel": "Hủy",
     "back": "Quay lại",
     "close": "Đóng",
     "dismiss": "Đóng",
@@ -333,5 +334,52 @@
   "tray": {
     "show": "Hiện SiteDock",
     "quit": "Thoát SiteDock"
+  },
+  "siteHealth": {
+    "title": "Kiểm tra & Tìm site mới",
+    "openButton": "Kiểm tra liên kết",
+    "tabHealth": "Trạng thái",
+    "tabDuplicates": "Trùng lặp",
+    "tabSettings": "Tùy chỉnh",
+    "allCategories": "Tất cả danh mục",
+    "checkAll": "Kiểm tra",
+    "checkingProgress": "Đang kiểm tra {{done}}/{{total}}...",
+    "stop": "Dừng",
+    "empty": "Không có dấu trang nào để kiểm tra.",
+    "summaryDead": "{{count}} lỗi",
+    "summarySuspect": "{{count}} cần xem",
+    "summaryAlive": "{{count}} hoạt động",
+    "statusDead": "Không truy cập được",
+    "statusSuspect": "Cần kiểm tra tay",
+    "statusRedirected": "Chuyển hướng",
+    "statusAlive": "Hoạt động",
+    "statusChecking": "Đang kiểm tra...",
+    "statusIdle": "Chưa kiểm tra",
+    "checkOne": "Check",
+    "findDomain": "Find",
+    "findingProgress": "Đang dò đuôi miền ({{done}}/{{total}})...",
+    "findEmpty": "Không tìm thấy domain mới phù hợp.",
+    "searchWeb": "Tìm trên web",
+    "openTest": "Mở kiểm tra",
+    "applyUrl": "Ghi đè URL",
+    "applyRedirect": "Cập nhật sang đích",
+    "cleanTracking": "Làm sạch URL",
+    "urlUpdated": "Đã cập nhật URL dấu trang",
+    "archiveDead": "Chuyển Archived ({{count}})",
+    "deleteDead": "Xóa ({{count}})",
+    "archivedMessage": "Đã chuyển {{count}} dấu trang sang Archived",
+    "deletedMessage": "Đã xóa {{count}} dấu trang lỗi",
+    "duplicatesEmpty": "Không có dấu trang trùng lặp.",
+    "duplicateKeepOne": "Gộp (xóa bản thừa)",
+    "customTldsLabel": "Đuôi TLD ưu tiên thêm (cách nhau bởi dấu phẩy hoặc khoảng trắng)",
+    "customTldsPlaceholder": "Ví dụ: la, bz, nz, co.uk",
+    "excludedLabel": "Domain ngoại lệ (bỏ qua khi quét)",
+    "excludedPlaceholder": "Ví dụ: intranet.local, example.com",
+    "rulesSaved": "Đã lưu cấu hình",
+    "saveRules": "Lưu cấu hình",
+    "confirmDeleteTitle": "Xác nhận xóa",
+    "confirmDeleteMessage": "Bạn có chắc muốn xóa {{count}} dấu trang này không?",
+    "deleteOneTitle": "Xóa site?",
+    "deleteOneMessage": "Dấu trang này sẽ bị xóa."
   }
 }

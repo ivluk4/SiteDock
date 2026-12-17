@@ -23,7 +23,7 @@ import { canLoadPagesForTitles } from '@/lib/rendered-titles'
 export const SectionCard: React.FC<{ title: string; children: ReactNode }> = ({ title, children }) => (
   <View className="gap-3">
     <NoriText className="px-1 text-xs uppercase tracking-[0.18em] text-content-subtle">{title}</NoriText>
-    <View className="overflow-hidden rounded-[24px] bg-surface">
+    <View className="overflow-hidden rounded-2xl bg-surface">
       {children}
     </View>
   </View>
@@ -63,7 +63,7 @@ export const ExperienceSection: React.FC<{
       {canLoadPagesForTitles() ? (
         <View className="border-b-2 border-well px-4 py-4">
           <View className="flex-row items-center gap-3">
-            <View className="h-10 w-10 items-center justify-center rounded-2xl bg-well">
+            <View className="h-10 w-10 items-center justify-center rounded-xl bg-well">
               <AppIcon name="web" color={themeColors.contentMuted} size={18} />
             </View>
             <View className="flex-1">
@@ -84,7 +84,7 @@ export const ExperienceSection: React.FC<{
       ) : null}
       <View className="border-b-2 border-well px-4 py-4">
         <View className="flex-row items-center gap-3">
-          <View className="h-10 w-10 items-center justify-center rounded-2xl bg-well">
+          <View className="h-10 w-10 items-center justify-center rounded-xl bg-well">
             <AppIcon name="vertical-align-top" color={themeColors.contentMuted} size={18} />
           </View>
           <View className="flex-1">
@@ -105,7 +105,7 @@ export const ExperienceSection: React.FC<{
       {Platform.OS !== 'web' ? (
         <View className="border-b-2 border-well px-4 py-4">
           <View className="flex-row items-center gap-3">
-            <View className="h-10 w-10 items-center justify-center rounded-2xl bg-well">
+            <View className="h-10 w-10 items-center justify-center rounded-xl bg-well">
               <AppIcon name="open-in-browser" color={themeColors.contentMuted} size={18} />
             </View>
             <View className="flex-1">
@@ -127,7 +127,7 @@ export const ExperienceSection: React.FC<{
       ) : null}
       <View className="border-b-2 border-well px-4 py-4">
         <View className="flex-row items-center gap-3">
-          <View className="h-10 w-10 items-center justify-center rounded-2xl bg-well">
+          <View className="h-10 w-10 items-center justify-center rounded-xl bg-well">
             <AppIcon name="translate" color={themeColors.contentMuted} size={18} />
           </View>
           <View className="flex-1">
@@ -153,10 +153,10 @@ export const AppearanceSection: React.FC = () => {
   const themeColors = useThemeColors()
   const theme = useValue(settings$.theme)
   return (
-    <View className="overflow-hidden rounded-[24px] bg-surface">
+    <View className="overflow-hidden rounded-2xl bg-surface">
       <View className="border-b-2 border-well px-4 py-3.5">
         <View className="mb-2.5 flex-row items-center gap-3">
-          <View className="h-9 w-9 items-center justify-center rounded-xl bg-well">
+          <View className="h-9 w-9 items-center justify-center rounded-lg bg-well">
             <AppIcon name="palette" color={themeColors.contentMuted} size={18} />
           </View>
           <NoriText className="flex-1 font-medium text-content">{t('settings.experience.theme')}</NoriText>
@@ -203,7 +203,7 @@ const AccentRow: React.FC = () => {
   return (
     <View className="border-b-2 border-well px-4 py-3.5">
       <View className="mb-2.5 flex-row items-center gap-3">
-        <View className="h-9 w-9 items-center justify-center rounded-xl bg-well">
+        <View className="h-9 w-9 items-center justify-center rounded-lg bg-well">
           <AppIcon name="color-lens" color={themeColors.contentMuted} size={18} />
         </View>
         <NoriText className="flex-1 font-medium text-content">{t('settings.experience.accent')}</NoriText>

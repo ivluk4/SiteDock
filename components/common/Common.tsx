@@ -54,7 +54,7 @@ export const SettingsRow: React.FC<{
         !isLast ? 'border-b-2 border-well' : ''
       }`}
     >
-      <View className="h-10 w-10 items-center justify-center rounded-2xl bg-well">
+      <View className="h-10 w-10 items-center justify-center rounded-xl bg-well">
         <AppIcon name={icon} color={themeColors.contentMuted} size={18} />
       </View>
       <View className="flex-1">
@@ -91,7 +91,7 @@ export const ManageRow: React.FC<{
   className?: string
 }> = ({ title, subtitle, left, actions, onPress, className }) => {
   return (
-    <View className={`flex-row items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-3 ${className}`}>
+    <View className={`flex-row items-center gap-3 rounded-xl border border-line bg-surface px-4 py-3 ${className}`}>
       <Pressable onPress={onPress} disabled={!onPress} className="flex-1 flex-row items-center gap-3">
         {left}
         <View className="flex-1">

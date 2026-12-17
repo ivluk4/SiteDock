@@ -6,18 +6,20 @@ export interface BookmarkActionHandlers {
   onEdit?: () => void
   onCopyUrl?: () => void
   onShare?: () => void
+  onCheckSite?: () => void
   onLoadPreview?: () => void
   onDelete?: () => void
 }
 
 export function getBookmarkActionMenuItems(
-  { onEdit, onCopyUrl, onShare, onLoadPreview, onDelete }: BookmarkActionHandlers,
+  { onEdit, onCopyUrl, onShare, onCheckSite, onLoadPreview, onDelete }: BookmarkActionHandlers,
   t: (key: string) => string,
 ): NouMenuItem[] {
   return [
     { label: t('bookmarks.editAction'), icon: 'edit', handler: onEdit },
     { label: t('bookmarks.copyUrl'), icon: 'content-copy', handler: onCopyUrl },
     { label: t('bookmarks.share'), icon: 'share', handler: onShare },
+    ...(onCheckSite ? [{ label: t('bookmarks.checkSite'), icon: 'site-health' as const, handler: onCheckSite }] : []),
     ...(onLoadPreview ? [{ label: t('preview.capturePreview'), icon: 'preview' as const, handler: onLoadPreview }] : []),
     { label: t('bookmarks.delete'), icon: 'delete', handler: onDelete },
   ]

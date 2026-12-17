@@ -52,6 +52,7 @@ export interface DrawerPartsState {
   onEdit: (bookmark: BookmarkRecord) => void
   onCopyUrl: (bookmark: BookmarkRecord) => void
   onShare: (bookmark: BookmarkRecord) => void
+  onCheckSite?: (bookmark: BookmarkRecord) => void
   onDelete: (bookmark: BookmarkRecord) => void
 }
 
@@ -64,6 +65,7 @@ const BookmarkItem = memo(({
   onEdit,
   onCopyUrl,
   onShare,
+  onCheckSite,
   onDelete,
 }: {
   bookmark: BookmarkRecord
@@ -74,9 +76,10 @@ const BookmarkItem = memo(({
   onEdit: (bookmark: BookmarkRecord) => void
   onCopyUrl: (bookmark: BookmarkRecord) => void
   onShare: (bookmark: BookmarkRecord) => void
+  onCheckSite?: (bookmark: BookmarkRecord) => void
   onDelete: (bookmark: BookmarkRecord) => void
 }) => (
-  <View className="flex-row items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-3">
+  <View className="flex-row items-center gap-3 rounded-xl border border-line bg-surface px-4 py-3">
     <Pressable onPress={() => onOpen(bookmark)} className="active:opacity-70">
       <Favicon
         iconUrl={bookmark.icon}
@@ -86,7 +89,7 @@ const BookmarkItem = memo(({
         fallbackIconSize={16}
         showFavicon={showFavicon}
         fallbackColor={iconSubtleColor}
-        wrapperClassName="items-center justify-center overflow-hidden rounded-xl bg-muted"
+        wrapperClassName="items-center justify-center overflow-hidden rounded-lg bg-muted"
       />
     </Pressable>
     <View className="flex-1 items-start">
@@ -108,6 +111,7 @@ const BookmarkItem = memo(({
         onEdit={() => onEdit(bookmark)}
         onCopyUrl={() => onCopyUrl(bookmark)}
         onShare={() => onShare(bookmark)}
+        onCheckSite={onCheckSite ? () => onCheckSite(bookmark) : undefined}
         onDelete={() => onDelete(bookmark)}
         trigger={
           <View className="h-8 w-8 items-center justify-center rounded-full bg-muted">
@@ -148,7 +152,7 @@ export const DrawerHeader: React.FC<{ drawer: DrawerPartsState }> = ({ drawer })
           <AppIcon name="arrow-back" size={20} color={drawer.themeColors.contentMuted} />
         </Pressable>
       ) : null}
-      <View className="min-h-12 py-2 flex-1 flex-row items-center gap-2 rounded-2xl border border-line bg-surface px-4">
+      <View className="min-h-12 py-2 flex-1 flex-row items-center gap-2 rounded-xl border border-line bg-surface px-4">
         <AppIcon name="search" size={20} color={drawer.themeColors.contentMuted} />
         <NoriTextInput
           value={drawer.searchQuery}
@@ -173,7 +177,7 @@ export const DrawerHeader: React.FC<{ drawer: DrawerPartsState }> = ({ drawer })
       <NouMenu
         items={sortMenuItems}
         trigger={
-          <View className="min-h-12 py-2 flex-row items-center gap-1.5 rounded-2xl border border-line bg-surface px-3">
+          <View className="min-h-12 py-2 flex-row items-center gap-1.5 rounded-xl border border-line bg-surface px-3">
             <AppIcon name="sort" size={18} color={drawer.themeColors.contentMuted} />
             <NoriText className="text-sm font-medium text-content-secondary">{sortLabel}</NoriText>
             <AppIcon name="arrow-drop-down" size={18} color={drawer.themeColors.contentMuted} />
@@ -249,6 +253,7 @@ export const DrawerBookmarkResults: React.FC<{ drawer: DrawerPartsState }> = ({ 
     onEdit,
     onCopyUrl,
     onShare,
+    onCheckSite,
     onDelete,
   } = drawer
   const iconMutedColor = themeColors.contentMuted
@@ -289,9 +294,10 @@ export const DrawerBookmarkResults: React.FC<{ drawer: DrawerPartsState }> = ({ 
       onEdit={onEdit}
       onCopyUrl={onCopyUrl}
       onShare={onShare}
+      onCheckSite={onCheckSite}
       onDelete={onDelete}
     />
-  ), [showFavicon, iconMutedColor, iconSubtleColor, onOpen, onEdit, onCopyUrl, onShare, onDelete])
+  ), [showFavicon, iconMutedColor, iconSubtleColor, onOpen, onEdit, onCopyUrl, onShare, onCheckSite, onDelete])
   const renderScrollComponent = useCallback((props: any) => (
     drawer.scrollGesture ? (
       <GestureDetector gesture={drawer.scrollGesture}>

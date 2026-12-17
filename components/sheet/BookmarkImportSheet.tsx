@@ -88,7 +88,7 @@ export const BookmarkImportSheet: React.FC = () => {
     <Sheet visible={pendingImport != null} title={t('settings.transfer.import')} onClose={onClose}>
       {pendingImport ? (
         <View className="gap-5">
-          <View className="rounded-2xl border border-line bg-surface p-4">
+          <View className="rounded-xl border border-line bg-surface p-4">
             <View className="flex-row items-center gap-3">
               {isParsing ? <ActivityIndicator size="small" /> : null}
               <NoriText className="text-base font-semibold text-content">{title}</NoriText>
@@ -108,7 +108,7 @@ export const BookmarkImportSheet: React.FC = () => {
           <View className="flex-row justify-end gap-3">
             <Pressable
               onPress={onClose}
-              className="rounded-full bg-muted px-5 py-3 active:bg-muted-strong"
+              className="rounded-lg bg-muted px-5 py-3 active:bg-muted-strong"
             >
               <NoriText className="font-medium text-content">
                 {isParsing || canSubmit ? t('bookmarks.cancel') : t('settings.transfer.close')}
@@ -117,7 +117,7 @@ export const BookmarkImportSheet: React.FC = () => {
             {canSubmit ? (
               <Pressable
                 onPress={onImport}
-                className={`rounded-full px-5 py-3 ${isBackup ? 'bg-danger-600 active:bg-danger-700' : 'bg-accent-fill active:bg-accent-fill-pressed'}`}
+                className={`rounded-lg px-5 py-3 ${isBackup ? 'bg-danger-600 active:bg-danger-700' : 'bg-accent-fill active:bg-accent-fill-pressed'}`}
               >
                 <NoriText className={`font-medium ${isBackup ? 'text-white' : 'text-accent-on'}`}>
                   {isBackup ? t('settings.transfer.restoreAction') : t('settings.transfer.importAction')}

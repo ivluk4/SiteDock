@@ -23,7 +23,6 @@ export function TypographyRow() {
   const scale = normalizeFontScale(useValue(settings$.fontScale))
   const family = normalizeFontFamily(useValue(settings$.fontFamily))
   const adjust = (direction: number) => settings$.fontScale.set(normalizeFontScale(scale + direction * FONT_SCALE_STEP))
-  const isCustomTypography = scale !== 1 || family !== 'system'
 
   return (
     <View className="gap-2.5 border-b-2 border-well px-4 py-3.5" style={{ direction: isRTL ? 'rtl' : 'ltr' }}>
@@ -97,23 +96,6 @@ export function TypographyRow() {
           ))}
         </View>
       </View>
-      {isCustomTypography ? (
-        <Pressable
-          accessibilityRole="button"
-          className="max-w-full self-end pt-0.5"
-          onPress={() => {
-            settings$.fontScale.set(1)
-            settings$.fontFamily.set('system')
-          }}
-        >
-          <NoriText
-            className="text-sm text-accent-700 dark:text-accent-300"
-            style={{ textAlign: isRTL ? 'left' : 'right' }}
-          >
-            {t('settings.experience.fontReset')}
-          </NoriText>
-        </Pressable>
-      ) : null}
     </View>
   )
 }

@@ -2,20 +2,6 @@ apply plugin: "com.android.application"
 apply plugin: "org.jetbrains.kotlin.android"
 apply plugin: "com.facebook.react"
 
-tasks.configureEach { t ->
-    if (t.name.startsWith("configureCMake")) {
-        t.doFirst {
-            def f = file("$buildDir/generated/autolinking/src/main/jni/Android-autolinking.cmake")
-            if (f.exists()) {
-                f.text = f.text
-                    .replace("rngesturehandler_codegen_autolinked_build", "rngh")
-                    .replace("_autolinked_build", "_ab")
-                    .replace("C:/Users/Trinh/Downloads/SiteDock", "C:/s")
-            }
-        }
-    }
-}
-
 def projectRoot = rootDir.getAbsoluteFile().getParentFile().getAbsolutePath()
 
 /**
@@ -23,7 +9,7 @@ def projectRoot = rootDir.getAbsoluteFile().getParentFile().getAbsolutePath()
  * By default you don't need to apply any configuration, just uncomment the lines you need.
  */
 react {
-    root = file("C:/Users/Trinh/Downloads/SiteDock")
+    root = file(projectRoot)
     entryFile = file(["node", "-e", "require('expo/scripts/resolveAppEntry')", projectRoot, "android", "absolute"].execute(null, rootDir).text.trim())
     reactNativeDir = new File(["node", "--print", "require.resolve('react-native/package.json')"].execute(null, rootDir).text.trim()).getParentFile().getAbsoluteFile()
     hermesCommand = new File(["node", "--print", "require.resolve('hermes-compiler/package.json', { paths: [require.resolve('react-native/package.json')] })"].execute(null, rootDir).text.trim()).getParentFile().getAbsolutePath() + "/hermesc/%OS-BIN%/hermesc"
@@ -100,11 +86,6 @@ ext.abiCodes = ['arm64-v8a': 4]
 
 android {
     ndkVersion rootProject.ext.ndkVersion
-    externalNativeBuild {
-        cmake {
-            buildStagingDirectory = file("C:/a")
-        }
-    }
 
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion

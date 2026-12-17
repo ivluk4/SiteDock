@@ -42,7 +42,7 @@ export const Favicon: React.FC<{
   )
   const className = showFavicon === false
     ? 'items-center justify-center overflow-hidden'
-    : wrapperClassName || 'items-center justify-center overflow-hidden rounded-lg bg-black/[0.04] dark:bg-white/[0.08]'
+    : wrapperClassName || 'items-center justify-center overflow-hidden rounded-md bg-black/[0.04] dark:bg-white/[0.08]'
 
   return (
     <View

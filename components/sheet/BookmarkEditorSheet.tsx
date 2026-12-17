@@ -32,7 +32,7 @@ const getHostLabel = (url: string) => {
 }
 
 // Shared by every text field so they stay the same height.
-const INPUT_CLASS = 'rounded-xl border border-line bg-surface px-4 py-3 text-content'
+const INPUT_CLASS = 'rounded-lg border border-line bg-surface px-4 py-3 text-content'
 
 export const BookmarkEditorSheet: React.FC = () => {
   const { t, i18n } = useTranslation()
@@ -217,7 +217,7 @@ export const BookmarkEditorSheet: React.FC = () => {
             accessibilityRole="button"
             accessibilityState={{ expanded: previewOpen }}
             onPress={() => setPreviewOpen(!previewOpen)}
-            className="-mx-2 min-h-[36px] flex-row items-center gap-2 rounded-xl px-2 active:bg-muted"
+            className="-mx-2 min-h-[36px] flex-row items-center gap-2 rounded-lg px-2 active:bg-muted"
           >
             <NoriText className="flex-1 text-xs font-medium uppercase tracking-[0.12em] text-content-subtle">{t('preview.imageSource')}</NoriText>
             {/* Says what the default stands for, as it may be any of the three. */}
@@ -243,7 +243,7 @@ export const BookmarkEditorSheet: React.FC = () => {
               </View>)}
             </View>
             {/^https?:\/\//i.test(editor.url) ? <View className="flex-row items-center gap-2">
-              <View className="min-w-0 flex-1 flex-row overflow-hidden rounded-2xl bg-surface">
+              <View className="min-w-0 flex-1 flex-row overflow-hidden rounded-xl bg-surface">
                 <BookmarkPreviewContent
                   cachedOnly
                   bookmark={{ ...editor, json: { previewSource: editor.previewSource } }}
@@ -323,10 +323,10 @@ export const BookmarkEditorSheet: React.FC = () => {
           })}
         </ScrollView>
         <View className="flex-row justify-end gap-3">
-          <Pressable onPress={onClose} className="rounded-full px-5 py-3 bg-muted active:bg-muted-strong">
+          <Pressable onPress={onClose} className="rounded-lg px-5 py-3 bg-muted active:bg-muted-strong">
             <NoriText className="text-content">{t('bookmarks.cancel')}</NoriText>
           </Pressable>
-          <Pressable disabled={metadataLoading || previewLoading} onPress={() => void saveBookmark()} className="rounded-full px-5 py-3 bg-accent-fill active:bg-accent-fill-pressed">
+          <Pressable disabled={metadataLoading || previewLoading} onPress={() => void saveBookmark()} className="rounded-lg px-5 py-3 bg-accent-fill active:bg-accent-fill-pressed">
             <NoriText className="font-medium text-accent-on">{metadataLoading ? t('bookmarks.saving') : t('bookmarks.save')}</NoriText>
           </Pressable>
         </View>
@@ -351,7 +351,7 @@ function PreviewAction({ icon, label, accessibilityLabel, disabled, onPress }: {
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       onPress={onPress}
-      className="items-center gap-1 rounded-xl py-1.5 active:bg-muted"
+      className="items-center gap-1 rounded-lg py-1.5 active:bg-muted"
       style={{ opacity: disabled ? 0.4 : 1 }}
     >
       <View className="h-8 w-8 items-center justify-center rounded-full bg-muted">

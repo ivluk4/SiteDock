@@ -8,7 +8,7 @@ import type { SettingsActions } from '@/components/sheet/SettingsSheetSections'
 const SectionCard: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
   <View className="gap-3">
     <NoriText className="px-1 text-xs uppercase tracking-[0.18em] text-content-subtle">{title}</NoriText>
-    <View className="overflow-hidden rounded-[24px] bg-surface">
+    <View className="overflow-hidden rounded-2xl bg-surface">
       {children}
     </View>
   </View>
@@ -28,7 +28,7 @@ export const AboutRow: React.FC<{
     <View
       className={`flex-row items-center gap-3 px-4 py-4 ${isLast ? '' : 'border-b-2 border-well'}`}
     >
-      <View className="h-10 w-10 items-center justify-center rounded-2xl bg-well">
+      <View className="h-10 w-10 items-center justify-center rounded-xl bg-well">
         <AppIcon name={icon} color={themeColors.contentMuted} size={18} />
       </View>
       <View className="flex-1">
@@ -57,7 +57,7 @@ export const SettingsAboutPage: React.FC<{ appVersion: string }> = ({
   const themeColors = useThemeColors()
 
   return (
-    <View className="overflow-hidden rounded-[24px] bg-surface">
+    <View className="overflow-hidden rounded-2xl bg-surface">
       <AboutRow
         icon="info-outline"
         title="SiteDock"

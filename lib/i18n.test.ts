@@ -46,7 +46,7 @@ describe('i18n language resolution', () => {
 describe('appearance translations', () => {
   it('includes typography labels in every supported locale', async () => {
     const keys = ['fontSize', 'fontFamily', 'fontSystem', 'fontSerif', 'fontMonospace',
-      'fontPreview', 'fontReset', 'fontDecrease', 'fontIncrease']
+      'fontPreview', 'fontDecrease', 'fontIncrease']
     for (const language of supportedI18nLanguages) {
       const locale = await Bun.file(new URL(`../locales/${language}.json`, import.meta.url)).json()
       const experience = locale.settings.experience

@@ -44,7 +44,7 @@ function TabButton({
   return (
     <Pressable
       onPress={onPress}
-      className={`flex-1 items-center rounded-xl px-3 py-2 ${
+      className={`flex-1 items-center rounded-lg px-3 py-2 ${
         active ? 'bg-accent-fill' : 'bg-transparent'
       }`}
     >
@@ -77,7 +77,7 @@ function BookmarkRow({
   return (
     <Pressable
       onPress={onPress}
-      className="flex-row items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-3"
+      className="flex-row items-center gap-3 rounded-xl border border-line bg-surface px-4 py-3"
     >
       <Favicon
         iconUrl={icon}
@@ -85,7 +85,7 @@ function BookmarkRow({
         slotSize={40}
         iconSize={24}
         fallbackIconSize={16}
-        wrapperClassName="items-center justify-center overflow-hidden rounded-xl bg-muted"
+        wrapperClassName="items-center justify-center overflow-hidden rounded-lg bg-muted"
       />
       <View className="flex-1">
         <NoriText className="text-sm font-medium text-content" numberOfLines={1}>
@@ -94,7 +94,7 @@ function BookmarkRow({
         {listLabel ? (
           <View className="mt-1 flex-row items-center gap-2">
             <View className="rounded-full bg-accent-100 px-2 py-1 dark:bg-accent-950/40">
-              <NoriText className="text-2xs font-semibold uppercase tracking-[0.12em] text-accent-800 dark:text-accent-300">
+              <NoriText className="text-xs font-semibold uppercase tracking-[0.12em] text-accent-800 dark:text-accent-300">
                 {listLabel}
               </NoriText>
             </View>
@@ -167,7 +167,7 @@ export function RecentlyUsedSheet() {
       contentScrollOffset={scrollOffset}
     >
       <View className="flex-1 gap-4">
-        <View className="flex-row gap-1 rounded-2xl bg-muted p-1">
+        <View className="flex-row gap-1 rounded-xl bg-muted p-1">
           <TabButton label={t('history.used')} active={tab === 'used'} onPress={() => selectTab('used')} />
           <TabButton label={t('history.added')} active={tab === 'added'} onPress={() => selectTab('added')} />
         </View>
@@ -188,7 +188,7 @@ export function RecentlyUsedSheet() {
                   <View className="flex-row items-center justify-end">
                     <Pressable
                       onPress={clearRecentHistory}
-                      className="rounded-lg px-2 py-1 active:bg-muted"
+                      className="rounded-md px-2 py-1 active:bg-muted"
                     >
                       <NoriText className="text-xs font-medium text-content-subtle">{t('history.clearAction')}</NoriText>
                     </Pressable>

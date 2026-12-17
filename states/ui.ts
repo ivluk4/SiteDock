@@ -38,6 +38,11 @@ export interface PendingBookmarkImportState {
   isParsing?: boolean
 }
 
+export interface SiteHealthTarget {
+  bookmarkId?: string
+  listId?: string
+}
+
 export interface SnackbarState {
   id: number
   message: string
@@ -66,6 +71,7 @@ interface UIStore {
   revealBookmarkId: string | null
   selectedBookmarkIds: string[]
   settingsSheetOpen: boolean
+  siteHealthTarget: SiteHealthTarget | null
   snackbars: SnackbarState[]
   snackbarHosts: number[]
   openBookmarksDrawer: () => void
@@ -88,6 +94,7 @@ export const ui$ = observable<UIStore>({
   revealBookmarkId: null,
   selectedBookmarkIds: [],
   settingsSheetOpen: false,
+  siteHealthTarget: null,
   snackbars: [],
   snackbarHosts: [],
   openBookmarksDrawer: () => {

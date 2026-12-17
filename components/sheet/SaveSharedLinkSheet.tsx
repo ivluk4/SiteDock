@@ -91,7 +91,7 @@ export const SaveSharedLinkSheet: React.FC = () => {
             {pendingShare.items.map((item) => (
               <View
                 key={item.url}
-                className="rounded-2xl border border-line bg-surface p-4"
+                className="rounded-xl border border-line bg-surface p-4"
               >
                 <NoriText className="text-base font-semibold text-content">{item.title}</NoriText>
                 <NoriText className="mt-2 text-sm text-content-muted" numberOfLines={2}>{item.url}</NoriText>

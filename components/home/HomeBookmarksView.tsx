@@ -113,6 +113,10 @@ export function HomeBookmarksView({
     } catch {}
   }, [])
 
+  const checkBookmarkSite = useCallback((bookmark: BookmarkRecord) => {
+    ui$.siteHealthTarget.set({ bookmarkId: bookmark.id })
+  }, [])
+
   const deleteBookmark = useCallback((bookmark: { id: string; title: string }) => {
     const snapshot = bookmarks$.bookmarks.get().find((item) => item.id === bookmark.id)
     if (!snapshot) {
@@ -143,6 +147,7 @@ export function HomeBookmarksView({
     onEdit: editBookmark,
     onCopyUrl: copyBookmarkUrl,
     onShare: shareBookmark,
+    onCheckSite: checkBookmarkSite,
     onDelete: deleteBookmark,
   }
 
@@ -183,6 +188,15 @@ export function HomeBookmarksView({
               className="h-10 w-10 items-center justify-center rounded-full active:bg-muted"
             >
               <AppIcon name="history" size={22} color={themeColors.content} />
+            </Pressable>
+            <Pressable
+              onPress={() => ui$.siteHealthTarget.set({ listId: filterListId })}
+              testID="site_health_button"
+              accessibilityLabel={t('siteHealth.openButton')}
+              accessibilityRole="button"
+              className="h-10 w-10 items-center justify-center rounded-full active:bg-muted"
+            >
+              <AppIcon name="site-health" size={22} color={themeColors.content} />
             </Pressable>
             <Pressable
               onPress={openNewBookmark}

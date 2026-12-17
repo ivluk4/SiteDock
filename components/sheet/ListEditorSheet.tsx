@@ -67,7 +67,7 @@ export const ListEditorSheet: React.FC = () => {
           onSubmitEditing={saveList}
           placeholder={t('lists.name')}
           placeholderTextColor={themeColors.contentSubtle}
-          className="rounded-2xl border border-line bg-surface px-4 py-4 text-content"
+          className="rounded-xl border border-line bg-surface px-4 py-4 text-content"
         />
         <View className="gap-2">
           <NoriText className="text-sm font-medium text-content">{t('lists.sortOrder')}</NoriText>
@@ -78,15 +78,15 @@ export const ListEditorSheet: React.FC = () => {
               selected: sortOrder === order,
               handler: () => ui$.listEditor.set({ ...editor, sortOrder: order }),
             }))}
-            triggerClassName="rounded-2xl border border-line bg-surface px-4 py-4"
+            triggerClassName="rounded-xl border border-line bg-surface px-4 py-4"
             trigger={<NoriText className="text-content">{sortOptions.find((option) => option.order === sortOrder)?.label}</NoriText>}
           />
         </View>
         <View className="flex-row justify-end gap-3">
-          <Pressable onPress={onClose} className="rounded-full px-5 py-3 bg-muted active:bg-muted-strong">
+          <Pressable onPress={onClose} className="rounded-lg px-5 py-3 bg-muted active:bg-muted-strong">
             <NoriText className="text-content">{t('lists.cancel')}</NoriText>
           </Pressable>
-          <Pressable onPress={saveList} className="rounded-full px-5 py-3 bg-accent-fill active:bg-accent-fill-pressed">
+          <Pressable onPress={saveList} className="rounded-lg px-5 py-3 bg-accent-fill active:bg-accent-fill-pressed">
             <NoriText className="font-medium text-accent-on">{t('lists.save')}</NoriText>
           </Pressable>
         </View>

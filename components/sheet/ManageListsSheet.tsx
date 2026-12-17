@@ -71,11 +71,11 @@ export const ManageListsSheet: React.FC = () => {
       headerLeft={
         <Pressable
           onPress={() => ui$.listEditor.set({ name: '' })}
-          className="rounded-full bg-accent-fill px-3 py-1.5 active:bg-accent-fill-pressed"
+          className="rounded-lg bg-accent-fill px-3 py-1.5 active:bg-accent-fill-pressed"
         >
           <View className="flex-row items-center gap-1.5">
             <AppIcon name="add" color={themeColors.onAccent} size={16} />
-            <NoriText className="text-xs font-bold text-accent-on">{t('lists.new')}</NoriText>
+            <NoriText className="text-xs font-semibold text-accent-on">{t('lists.new')}</NoriText>
           </View>
         </Pressable>
       }

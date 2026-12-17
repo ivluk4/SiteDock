@@ -207,7 +207,7 @@ export const Sheet: React.FC<{
             <Animated.View className="absolute inset-0 bg-black/60" style={backdropAnimatedStyle} />
             <Pressable className="flex-1" onPress={closeWithAnimation} testID="sheet_backdrop" accessibilityLabel={t('common.dismiss')} />
             <Animated.View
-              className="rounded-t-[32px] border-t border-line bg-canvas px-6"
+              className="rounded-t-[24px] border-t border-line bg-canvas px-6"
               accessibilityViewIsModal={true}
               style={[
                 {

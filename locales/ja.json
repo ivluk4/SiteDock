@@ -95,7 +95,8 @@
     "editHint": "ドラッグして並べ替え。タップするとクイック操作が表示されます。",
     "editHintNoReorder": "タップするとクイック操作が表示されます。",
     "hiddenInList": "このリストで非表示中",
-    "hiddenInListHint": "タップすると元に戻せます。"
+    "hiddenInListHint": "タップすると元に戻せます。",
+    "checkSite": "Check site"
   },
   "lists": {
     "edit": "リストを編集",
@@ -274,7 +275,6 @@
       "fontSerif": "セリフ",
       "fontMonospace": "等幅",
       "fontPreview": "自分らしく使いましょう。ブックマークを、あなたのスタイルで。",
-      "fontReset": "フォント設定をリセット",
       "fontDecrease": "文字サイズを小さくする",
       "fontIncrease": "文字サイズを大きくする"
     },
@@ -301,6 +301,7 @@
     }
   },
   "common": {
+    "cancel": "キャンセル",
     "back": "戻る",
     "close": "閉じる",
     "dismiss": "閉じる",
@@ -333,5 +334,50 @@
   "tray": {
     "show": "SiteDock を表示",
     "quit": "SiteDock を終了"
+  },
+  "siteHealth": {
+    "title": "Site Health & Finder",
+    "openButton": "Check links",
+    "tabHealth": "Status",
+    "tabDuplicates": "Duplicates",
+    "tabSettings": "Rules",
+    "allCategories": "All categories",
+    "checkAll": "Check",
+    "checkingProgress": "Checking {{done}}/{{total}}...",
+    "stop": "Stop",
+    "empty": "No bookmarks to check.",
+    "summaryDead": "{{count}} dead",
+    "summarySuspect": "{{count}} review",
+    "summaryAlive": "{{count}} active",
+    "statusDead": "Unreachable",
+    "statusSuspect": "Check manually",
+    "statusRedirected": "Redirected",
+    "statusAlive": "Active",
+    "statusChecking": "Checking...",
+    "statusIdle": "Not checked",
+    "checkOne": "Check",
+    "findDomain": "Find",
+    "findingProgress": "Scanning TLDs ({{done}}/{{total}})...",
+    "findEmpty": "No active domain found across TLDs.",
+    "searchWeb": "Search web",
+    "openTest": "Open to check",
+    "applyUrl": "Overwrite URL",
+    "applyRedirect": "Update to target URL",
+    "cleanTracking": "Clean URL",
+    "urlUpdated": "Bookmark URL updated",
+    "archiveDead": "Archive ({{count}})",
+    "deleteDead": "Delete ({{count}})",
+    "archivedMessage": "Moved {{count}} bookmark(s) to Archived",
+    "deletedMessage": "Deleted {{count}} dead bookmark(s)",
+    "duplicatesEmpty": "No duplicate URLs found.",
+    "duplicateKeepOne": "Delete duplicates",
+    "customTldsLabel": "Custom TLDs (comma or space separated)",
+    "customTldsPlaceholder": "e.g. la, bz, nz, co.uk",
+    "excludedLabel": "Excluded domains (one per line or comma)",
+    "excludedPlaceholder": "e.g. intranet.local, 192.168.1.1",
+    "rulesSaved": "Rules saved",
+    "saveRules": "Save rules",
+    "confirmDeleteTitle": "Confirm delete",
+    "confirmDeleteMessage": "Are you sure you want to delete {{count}} bookmark(s)?"
   }
 }

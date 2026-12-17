@@ -27,6 +27,8 @@ export interface Settings {
   quickSaveShareListId: string
   /** Whether the editor's image options were left open, to open them that way next time. */
   editorPreviewOpen: boolean
+  customTlds: string[]
+  excludedDomains: string[]
 }
 
 interface Store extends Settings {
@@ -42,6 +44,8 @@ interface Store extends Settings {
   setNewBookmarksAtTop: (enabled: boolean) => void
   setQuickSaveSharedLinks: (enabled: boolean) => void
   setQuickSaveShareListId: (id: string) => void
+  setCustomTlds: (tlds: string[]) => void
+  setExcludedDomains: (domains: string[]) => void
 }
 
 const themes: Settings['theme'][] = [null, 'light', 'dark']
@@ -66,6 +70,8 @@ export const settings$: Observable<Store> = observable<Store>({
   quickSaveSharedLinks: false,
   quickSaveShareListId: '',
   editorPreviewOpen: false,
+  customTlds: [],
+  excludedDomains: [],
   cycleTheme: () => {
     const current = settings$.theme.get()
     const index = themes.indexOf(current)
@@ -103,6 +109,12 @@ export const settings$: Observable<Store> = observable<Store>({
   },
   setQuickSaveShareListId: (id) => {
     settings$.quickSaveShareListId.set(id)
+  },
+  setCustomTlds: (tlds) => {
+    settings$.customTlds.set(tlds)
+  },
+  setExcludedDomains: (domains) => {
+    settings$.excludedDomains.set(domains)
   },
 })
 

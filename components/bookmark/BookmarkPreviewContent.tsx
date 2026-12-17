@@ -130,7 +130,7 @@ export function BookmarkPreviewContent({
             source={{ uri: preview.imageUri }}
             style={
               wideHeight
-                ? { width: IMAGE_WIDTH, height: wideHeight, borderRadius: 12 }
+                ? { width: IMAGE_WIDTH, height: wideHeight, borderRadius: 8 }
                 : { width: IMAGE_WIDTH, flex: 1 }
             }
             contentFit="cover"

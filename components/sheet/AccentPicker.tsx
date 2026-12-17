@@ -153,7 +153,7 @@ export const CustomAccentPicker: React.FC<{
   }
 
   return (
-    <View className="mt-3 gap-3 rounded-2xl bg-well p-3">
+    <View className="mt-3 gap-3 rounded-xl bg-well p-3">
       <Strip
         label={t('settings.experience.accentHue')}
         colorAt={hueAt}
@@ -189,7 +189,7 @@ export const CustomAccentPicker: React.FC<{
           accessibilityLabel={t('settings.experience.accentHex')}
           placeholder="#000000"
           placeholderTextColor={themeColors.contentSubtle}
-          className="flex-1 rounded-xl border border-line bg-surface px-3 py-2 text-content"
+          className="flex-1 rounded-lg border border-line bg-surface px-3 py-2 text-content"
         />
       </View>
       <NoriText className="text-xs leading-4 text-content-muted">

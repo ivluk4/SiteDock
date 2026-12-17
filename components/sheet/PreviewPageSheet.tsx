@@ -221,7 +221,7 @@ export const PreviewPageSheet: React.FC = () => {
               onPress={() => pick('page-image')}
               accessibilityRole="radio"
               accessibilityState={{ selected: source === 'page-image' }}
-              className={`overflow-hidden rounded-2xl border-2 bg-muted ${ringClass(source === 'page-image')}`}
+              className={`overflow-hidden rounded-xl border-2 bg-muted ${ringClass(source === 'page-image')}`}
               style={{ marginLeft: INDENT, width: frameWidth, height: frameHeight }}
             >
               {coverUrl ? (
@@ -248,7 +248,7 @@ export const PreviewPageSheet: React.FC = () => {
             {/* The frame has the tile image's shape, so the screenshot is what the tile shows. The ring
               is outside the captured view, so it never ends up in the saved image. */}
             <View
-              className={`overflow-hidden rounded-2xl border-2 ${ringClass(source === 'screenshot')}`}
+              className={`overflow-hidden rounded-xl border-2 ${ringClass(source === 'screenshot')}`}
               style={{ marginLeft: INDENT, width: frameWidth, height: frameHeight }}
             >
               <PreviewPageView
@@ -285,7 +285,7 @@ export const PreviewPageSheet: React.FC = () => {
         </View>
         <View className="flex-row items-center gap-3">
           <View className="flex-1"><PreviewPageOptions onChanged={() => view.current?.reload()} /></View>
-          <Pressable disabled={saving} accessibilityRole="button" onPress={() => view.current?.reload()} className="rounded-full bg-muted px-4 py-2 active:bg-muted-strong">
+          <Pressable disabled={saving} accessibilityRole="button" onPress={() => view.current?.reload()} className="rounded-lg bg-muted px-4 py-2 active:bg-muted-strong">
             <NoriText className="text-content">{t('preview.refresh')}</NoriText>
           </Pressable>
         </View>
@@ -293,7 +293,7 @@ export const PreviewPageSheet: React.FC = () => {
         <Pressable
           disabled={saving}
           onPress={saveFromPage}
-          className="items-center rounded-full bg-accent-fill px-5 py-3 active:bg-accent-fill-pressed"
+          className="items-center rounded-lg bg-accent-fill px-5 py-3 active:bg-accent-fill-pressed"
         >
           <NoriText className="font-medium text-accent-on">
             {t(saving ? 'preview.capturing' : 'preview.capture')}

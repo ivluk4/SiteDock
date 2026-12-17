@@ -51,7 +51,7 @@ const AnchorMenu: React.FC<{
       <View className="flex-1" pointerEvents="box-none">
         <Pressable className="absolute inset-0" onPress={onClose} />
         <View
-          className="absolute overflow-hidden rounded-xl border border-line-strong"
+          className="absolute overflow-hidden rounded-lg border border-line-strong"
           accessibilityViewIsModal={true}
           style={{
             top,
@@ -143,6 +143,13 @@ export const BookmarkTile = memo(({
   const [menuOpen, setMenuOpen] = useState(false)
   const [anchor, setAnchor] = useState<{ x: number; y: number; width: number; height: number } | null>(null)
   const tileRef = useRef< React.ComponentRef<typeof View> >(null)
+  const isMounted = useRef(true)
+  useEffect(() => {
+    isMounted.current = true
+    return () => {
+      isMounted.current = false
+    }
+  }, [])
 
   const titleClassName = selected
     ? 'text-accent-900 dark:text-accent-100'
@@ -190,14 +197,14 @@ export const BookmarkTile = memo(({
       <View
         ref={tileRef}
         collapsable={false}
-        className={`${preview ? 'rounded-2xl' : 'rounded-full'} shadow-[0_1px_3px_rgba(20,24,40,0.12)] dark:shadow-none`}
+        className={`${preview ? 'rounded-xl' : 'rounded-full'} shadow-[0_1px_3px_rgba(20,24,40,0.12)] dark:shadow-none`}
         {...webContextMenuProps}
       >
         <Pressable
           style={preview && previewHeight ? { height: previewHeight } : undefined}
           onPress={editMode ? onEnable || onSelect || undefined : onOpen}
           onLongPress={!editMode ? handleLongPress : undefined}
-          className={`flex-row items-center overflow-hidden border active:bg-muted ${preview ? 'rounded-2xl' : 'gap-2 rounded-full px-3 py-2.5'} ${
+          className={`flex-row items-center overflow-hidden border active:bg-muted ${preview ? 'rounded-xl' : 'gap-2 rounded-full px-3 py-2.5'} ${
             selected
               ? 'border-accent-500 bg-accent-100/70 dark:bg-accent-950/20'
               : 'border-transparent bg-surface'
@@ -215,7 +222,7 @@ export const BookmarkTile = memo(({
       {preview && !previewHeight && note ? (
         // Hangs off the tile's bottom edge like a tab, so its top corners stay square.
         <View
-          className="flex-row gap-1.5 self-start rounded-xl bg-accent-100 px-3 py-1.5 dark:bg-accent-950/40"
+          className="flex-row gap-1.5 self-start rounded-lg bg-accent-100 px-3 py-1.5 dark:bg-accent-950/40"
           style={{ marginLeft: 16, borderTopLeftRadius: 0, borderTopRightRadius: 0 }}
         >
           <AppIcon name="edit-note" size={16} color={themeColors.contentSecondary} />

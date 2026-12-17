@@ -6,6 +6,7 @@ import { ManageListsSheet } from '@/components/sheet/ManageListsSheet'
 import { RecentlyUsedSheet } from '@/components/sheet/RecentlyUsedSheet'
 import { SaveSharedLinkSheet } from '@/components/sheet/SaveSharedLinkSheet'
 import { ListEditorSheet } from '@/components/sheet/ListEditorSheet'
+import { SiteHealthSheet } from '@/components/sheet/SiteHealthSheet'
 import type { BookmarkRecord } from '@/states/bookmarks'
 import type { NouMenuItem } from '@/components/menu/NouMenu'
 import type { ReactElement } from 'react'
@@ -45,6 +46,7 @@ export function NoriHome({
       <ListEditorSheet />
       <SaveSharedLinkSheet />
       <BookmarkImportSheet />
+      <SiteHealthSheet />
     </View>
   )
 }
