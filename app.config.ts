@@ -28,7 +28,7 @@ module.exports = ({ config }: { config: ExpoConfig }) => {
       },
       predictiveBackGestureEnabled: false,
       package: 'jp.nonbili.nori',
-      // expo-media-library only saves shared images to the gallery, which needs no read access.
+      // No read access to external storage or media is needed.
       blockedPermissions: [
         'android.permission.READ_EXTERNAL_STORAGE',
         'android.permission.READ_MEDIA_IMAGES',
@@ -100,14 +100,6 @@ module.exports = ({ config }: { config: ExpoConfig }) => {
       'expo-web-browser',
       'expo-font',
       'expo-status-bar',
-      [
-        'expo-media-library',
-        {
-          photosPermission: false,
-          savePhotosPermission: 'Allow $(PRODUCT_NAME) to save shared images to your photos.',
-          granularPermissions: [],
-        },
-      ],
       [
         'expo-sharing',
         {

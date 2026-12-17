@@ -59,6 +59,7 @@ export const resolveI18nLanguageFromExpoLocale = (locale?: Locale): SupportedI18
 // eslint-disable-next-line import/no-named-as-default-member
 void i18n.use(initReactI18next).init({
   /* debug: true, */
+  lng: 'en',
   fallbackLng: 'en',
   interpolation: {
     escapeValue: false,

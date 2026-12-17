@@ -10,7 +10,6 @@ import { type NouMenuItem } from '@/components/menu/NouMenu'
 import { Favicon } from './Favicon'
 import { BookmarkPreviewContent } from './BookmarkPreviewContent'
 import { getNote, getTags } from '@/lib/nori-data'
-import { shareBookmarkImage } from '@/states/ui'
 
 const AnchorMenu: React.FC<{
   visible: boolean
@@ -181,7 +180,6 @@ export const BookmarkTile = memo(({
     onEdit,
     onCopyUrl,
     onShare,
-    onShareImage: shareBookmarkImage(bookmark),
     // A saved post replaces the screenshot, and saving it again would only repeat the capture.
     onLoadPreview,
     onDelete,

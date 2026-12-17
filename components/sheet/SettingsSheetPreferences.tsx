@@ -8,8 +8,7 @@ import { SegmentedOption } from '@/components/common/Common'
 import { NouMenu, type NouMenuItem } from '@/components/menu/NouMenu'
 import { settings$ } from '@/states/settings'
 import { useAppColorScheme, useThemeColors } from '@/lib/theme'
-import { ACCENT_IDS, SYSTEM_ACCENT, accentColor, isCustomAccent, normalizeAccent } from '@/lib/accent'
-import { isDynamicColorAvailable } from '@/lib/dynamic-palette'
+import { ACCENT_IDS, accentColor, isCustomAccent, normalizeAccent } from '@/lib/accent'
 import { AboutRow } from '@/components/sheet/SettingsSheetAbout'
 import { TypographyRow } from '@/components/sheet/TypographyRow'
 import { CustomAccentPanel, CustomAccentSwatch } from '@/components/sheet/CustomAccent'
@@ -178,11 +177,6 @@ export const AppearanceSection: React.FC = () => {
             active={theme === 'dark'}
             onPress={() => settings$.theme.set('dark')}
           />
-          <SegmentedOption
-            label={t('settings.experience.amoled')}
-            active={theme === 'amoled'}
-            onPress={() => settings$.theme.set('amoled')}
-          />
         </View>
       </View>
       <AccentRow />
@@ -202,7 +196,6 @@ const AccentRow: React.FC = () => {
   const isDark = useAppColorScheme() === 'dark'
   const accent = normalizeAccent(useValue(settings$.accent))
   const custom = isCustomAccent(accent)
-  const system = accent === SYSTEM_ACCENT
   // Opens showing the picker when a custom accent is already in use, so the
   // strips are where the current colour came from rather than a hidden state.
   const [pickerOpen, setPickerOpen] = useState(custom)
@@ -215,25 +208,6 @@ const AccentRow: React.FC = () => {
         </View>
         <NoriText className="flex-1 font-medium text-content">{t('settings.experience.accent')}</NoriText>
       </View>
-      {isDynamicColorAvailable ? (
-        <Pressable
-          onPress={() => settings$.setAccent(SYSTEM_ACCENT)}
-          accessibilityRole="radio"
-          accessibilityState={{ selected: system }}
-          className={`mb-2.5 flex-row items-center gap-2.5 rounded-xl border px-3 py-2 active:opacity-70 ${
-            system ? 'border-content' : 'border-line'
-          }`}
-        >
-          <View
-            className="h-6 w-6 items-center justify-center rounded-full"
-            style={{ backgroundColor: accentColor(SYSTEM_ACCENT, isDark ? 400 : 600) }}
-          >
-            <AppIcon name="wallpaper" size={14} color={themeColors.contentInverse} />
-          </View>
-          <NoriText className="flex-1 text-sm font-medium text-content">{t('settings.experience.accentSystem')}</NoriText>
-          {system ? <AppIcon name="check" size={18} color={themeColors.content} /> : null}
-        </Pressable>
-      ) : null}
       <View className="flex-row flex-wrap justify-end gap-1">
         {ACCENT_IDS.map((id) => {
           const selected = id === accent

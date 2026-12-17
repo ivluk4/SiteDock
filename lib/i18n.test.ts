@@ -44,8 +44,8 @@ describe('i18n language resolution', () => {
 
 
 describe('appearance translations', () => {
-  it('includes typography labels and the AMOLED hint in every supported locale', async () => {
-    const keys = ['amoled', 'fontSize', 'fontFamily', 'fontSystem', 'fontSerif', 'fontMonospace',
+  it('includes typography labels in every supported locale', async () => {
+    const keys = ['fontSize', 'fontFamily', 'fontSystem', 'fontSerif', 'fontMonospace',
       'fontPreview', 'fontReset', 'fontDecrease', 'fontIncrease']
     for (const language of supportedI18nLanguages) {
       const locale = await Bun.file(new URL(`../locales/${language}.json`, import.meta.url)).json()
@@ -54,7 +54,6 @@ describe('appearance translations', () => {
         expect(typeof experience[key]).toBe('string')
         expect(experience[key].trim().length).toBeGreaterThan(0)
       }
-      expect(experience.themeHint).toContain('AMOLED')
       expect(locale.settings.appearance.label.trim().length).toBeGreaterThan(0)
       expect(locale.settings.appearance.hint.trim().length).toBeGreaterThan(0)
     }

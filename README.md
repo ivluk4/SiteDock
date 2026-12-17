@@ -25,7 +25,7 @@
 - **100% Local & Private**: All bookmarks, history, and preferences stay on your device (MMKV storage). No login, no cloud sync, no telemetry.
 - **Quick Share & History**: Save links directly from Android's share sheet and quickly revisit recently opened sites.
 - **Import & Export**: Import/export bookmarks via standard Netscape HTML, plain text, or full JSON backup.
-- **Appearance & Customization**: Light, Dark, and AMOLED themes, accent colors (including Android dynamic wallpaper colors), font size/family controls, **Iconsax** icons, and 10 popular languages.
+- **Appearance & Customization**: System, Light, and Dark themes, preset and custom accent colors, font size/family controls, **Iconsax** icons, and 10 popular languages.
 
 ## How It Works
 

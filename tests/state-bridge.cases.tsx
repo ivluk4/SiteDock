@@ -124,13 +124,13 @@ describe('durable state bridge', () => {
     await tick()
     await render(snapshot())
     expect(settings$.theme.peek()).toBe('dark')
-    await change(() => settings$.theme.set('amoled'))
+    await change(() => settings$.theme.set('light'))
     await tick()
     expect(request).toHaveBeenCalledTimes(1)
     await act(async () => { gate.resolve(); await microtasks() })
     expect(request).toHaveBeenCalledTimes(2)
-    expect(durable.preferences.theme).toBe('amoled')
-    expect(settings$.theme.peek()).toBe('amoled')
+    expect(durable.preferences.theme).toBe('light')
+    expect(settings$.theme.peek()).toBe('light')
     expect(refresh).toHaveBeenCalledTimes(1)
   })
 
@@ -140,13 +140,13 @@ describe('durable state bridge', () => {
     await tick()
     expect(setError).toHaveBeenCalledWith('Storage unavailable')
     expect(durable.preferences.theme).toBe('system')
-    await change(() => settings$.theme.set('amoled'))
+    await change(() => settings$.theme.set('light'))
     await tick()
-    expect(durable.preferences.theme).toBe('amoled')
+    expect(durable.preferences.theme).toBe('light')
     const remote = snapshot()
-    remote.preferences.theme = 'light'
+    remote.preferences.theme = 'dark'
     await render(remote)
-    expect(settings$.theme.peek()).toBe('light')
+    expect(settings$.theme.peek()).toBe('dark')
   })
 
   test('a no-op local notification does not leave a missed snapshot blocked', async () => {

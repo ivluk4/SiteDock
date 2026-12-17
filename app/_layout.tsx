@@ -1,7 +1,7 @@
 import '@/lib/i18n'
 import './global.css'
 
-import { AppState, Appearance, LogBox, Platform, View } from 'react-native'
+import { Appearance, LogBox, View } from 'react-native'
 import { Slot } from 'expo-router'
 import * as SplashScreen from 'expo-splash-screen'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
@@ -14,8 +14,6 @@ import i18n from 'i18next'
 import { colorScheme as nativeWindColorScheme, vars } from 'nativewind'
 import { useAppColorScheme, useThemeColors } from '@/lib/theme'
 import { accentVariables, applyAccentToDocument, normalizeAccent } from '@/lib/accent'
-import { readSystemPalette } from '@/lib/dynamic-palette'
-import { systemPalette$ } from '@/lib/system-palette'
 import { normalizeFontScale } from '@/lib/typography'
 import { settings$ } from '@/states/settings'
 import { bookmarks$ } from '@/states/bookmarks'
@@ -25,7 +23,6 @@ import { resolveI18nLanguageFromExpoLocale } from '@/lib/i18n'
 import { useBlocklistSync } from '@/hooks/useBlocklistSync'
 import { WebViewTitleResolver } from '@/components/WebViewTitleResolver'
 import { PreviewPageSheet } from '@/components/sheet/PreviewPageSheet'
-import { ShareImageSheet } from '@/components/sheet/ShareImageSheet'
 import { ActionSnackbar } from '@/components/common/ActionSnackbar'
 
 LogBox.ignoreAllLogs()
@@ -73,45 +70,27 @@ function LayoutContent() {
   const selectedLanguage = useValue(settings$.language)
   const locales = useLocales()
 
-  const colorScheme = theme === 'amoled' ? 'dark' : theme || appColorScheme
+  const resolvedTheme = theme === 'light' || theme === 'dark' ? theme : null
+  const colorScheme = resolvedTheme || appColorScheme
   // Overrides the --nori-accent-* defaults from lib/tokens.css for the native
   // tree, where NativeWind propagates them through React context so a portalled
   // sheet still sees the user's accent.
-  const systemPalette = useValue(systemPalette$)
   const accentStyle = useMemo(
-    () => vars(accentVariables(normalizeAccent(accent), colorScheme, theme === 'amoled')),
-    // The palette is read inside accentVariables, so it has to be a dependency.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [accent, colorScheme, systemPalette, theme],
+    () => vars(accentVariables(normalizeAccent(accent), colorScheme)),
+    [accent, colorScheme],
   )
 
   // On web the cascade resolves them instead, and react-native-web renders
   // modals outside this View, so the root element has to carry them too.
   useEffect(() => {
-    applyAccentToDocument(normalizeAccent(accent), colorScheme, theme === 'amoled')
-  }, [accent, colorScheme, systemPalette, theme])
+    applyAccentToDocument(normalizeAccent(accent), colorScheme)
+  }, [accent, colorScheme])
 
   useEffect(() => {
     if (typeof document !== 'undefined') {
       document.documentElement.style.setProperty('--nori-font-scale', String(normalizeFontScale(fontScale)))
     }
   }, [fontScale])
-
-  // The wallpaper can change while the app is in the background, so read it
-  // again on return. Compared by value: a new object would repaint everything.
-  useEffect(() => {
-    const refresh = () => {
-      const next = readSystemPalette()
-      if (JSON.stringify(next) !== JSON.stringify(systemPalette$.peek())) {
-        systemPalette$.set(next)
-      }
-    }
-    refresh()
-    const subscription = AppState.addEventListener('change', (state) => {
-      if (state === 'active') refresh()
-    })
-    return () => subscription.remove()
-  }, [])
 
   useEffect(() => {
     const systemLanguage = resolveI18nLanguageFromExpoLocale(locales[0]) || 'en'
@@ -122,8 +101,8 @@ function LayoutContent() {
   }, [locales, selectedLanguage])
 
   useEffect(() => {
-    nativeWindColorScheme.set(theme === 'amoled' ? 'dark' : theme || 'system')
-  }, [theme])
+    nativeWindColorScheme.set(resolvedTheme || 'system')
+  }, [resolvedTheme])
 
   const [previewsReady, setPreviewsReady] = useState(!holdSplash)
   useEffect(() => {
@@ -142,7 +121,6 @@ function LayoutContent() {
       <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
       <WebViewTitleResolver canvasColor={themeColors.canvas} />
       <PreviewPageSheet />
-      {Platform.OS === 'web' ? null : <ShareImageSheet />}
       {previewsReady ? <Slot /> : null}
       <ActionSnackbar />
     </View>

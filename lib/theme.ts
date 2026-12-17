@@ -11,7 +11,6 @@ import {
   structuralChannels,
   type AccentId,
 } from '@/lib/accent'
-import { systemPalette$ } from '@/lib/system-palette'
 import { settings$ } from '@/states/settings'
 
 /**
@@ -75,18 +74,18 @@ export const useAppColorScheme = (): ColorScheme => {
   const rnScheme = useRNColorScheme()
   const theme = useValue(settings$.theme)
   if (override) return override
-  const scheme = theme === 'amoled' ? 'dark' : theme ?? nativeWindScheme ?? rnScheme
+  const resolvedTheme = theme === 'light' || theme === 'dark' ? theme : null
+  const scheme = resolvedTheme ?? nativeWindScheme ?? rnScheme
   return scheme === 'dark' ? 'dark' : 'light'
 }
 
 export const getThemeColors = (
   colorScheme: ColorScheme | null | undefined,
   accent: AccentId,
-  amoled = false,
 ): ThemeColors => {
   const scheme: ColorScheme = (colorScheme ?? Appearance.getColorScheme()) === 'dark' ? 'dark' : 'light'
   const isDark = scheme === 'dark'
-  const token = (name: StructuralTokenName) => rgb(structuralChannels(name, scheme, accent, amoled))
+  const token = (name: StructuralTokenName) => rgb(structuralChannels(name, scheme, accent))
 
   return {
     canvas: token('canvas'),
@@ -113,10 +112,5 @@ export const getThemeColors = (
 export const useThemeColors = (): ThemeColors => {
   const colorScheme = useAppColorScheme()
   const accent = useValue(settings$.accent)
-  const override = useContext(ColorSchemeOverride)
-  const amoled = useValue(settings$.theme) === 'amoled' && !override
-  // The System accent reads the wallpaper palette, which can arrive or change
-  // without the setting moving.
-  useValue(systemPalette$)
-  return getThemeColors(colorScheme, normalizeAccent(accent), amoled)
+  return getThemeColors(colorScheme, normalizeAccent(accent))
 }

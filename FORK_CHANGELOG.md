@@ -23,6 +23,12 @@ File lưu log đơn giản để theo dõi:
 
 ## 2. Thay đổi tùy chỉnh của Fork (Thêm / Sửa / Xóa)
 
+### 2026-12-17
+- **Xóa:** Tùy chọn giao diện **AMOLED** (`components/sheet/SettingsSheetPreferences.tsx`, `states/settings.ts`, `app/_layout.tsx`, `lib/theme.ts`, `lib/accent.ts`, `locales/*.json`), chỉ giữ lại 3 lựa chọn: Hệ thống, Sáng, Tối.
+- **Xóa:** Toàn bộ tính năng **Màu hệ thống (hình nền) / Dynamic Color** (`components/sheet/SettingsSheetPreferences.tsx`, `lib/dynamic-palette.ts`, `lib/dynamic-palette.android.ts`, `lib/system-palette.ts`, `app/_layout.tsx`, `lib/accent.ts`, `lib/theme.ts`, `locales/*.json` và package `@expo/ui`, `@material/material-color-utilities`).
+- **Xóa:** Chức năng **Chia sẻ dưới dạng ảnh** (`components/sheet/ShareImageSheet.tsx`, menu trong `BookmarkActionsMenu.tsx`, `BookmarkItem.tsx`, `AllBookmarksDrawerParts.tsx`, `app/_layout.tsx`, `states/ui.ts`, `locales/*.json`, plugin/package `expo-media-library`).
+- **Sửa:** Đặt **English (`'en'`)** làm ngôn ngữ mặc định khi cài mới ứng dụng (`states/settings.ts`, `lib/i18n.ts`).
+
 ### 2026-12-16
 - **Xóa:** Hệ thống đăng nhập & đồng bộ Supabase (`lib/supabase/`, `states/auth.ts`, `states/sync-meta.ts`, `states/sync-owner.ts`, `hooks/useAccountChoicePrompt.ts`, `lib/auth-callback.ts`, `lib/nori-api.ts`, `lib/tombstone-purge.ts`, `lib/screenshot-sync.ts`, `lib/social-post-sync.ts`, `lib/social-post-store.ts`, `lib/social-post-cleanup.ts`, `scripts/test-sync-local.ts` và package `@supabase/supabase-js`) - Chuyển sang app local độc lập, không cần đồng bộ cloud.
 - **Xóa:** Hệ thống thanh toán / IAP (`modules/nori-billing/`, `lib/ios-billing.ts` và các nút mua/khôi phục gói trong `SettingsSheetSections.tsx`, `useSettingsSheetActions.ts`) - Gói trả phí chỉ phục vụ tính năng sync.

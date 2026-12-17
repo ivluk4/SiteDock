@@ -7,7 +7,7 @@ import { type FontFamily } from '@/lib/typography'
 import { DEFAULT_ACCENT, normalizeAccent, type AccentId } from '@/lib/accent'
 
 export interface Settings {
-  theme: null | 'dark' | 'light' | 'amoled'
+  theme: null | 'dark' | 'light'
   fontScale: number
   fontFamily: FontFamily
   accent: AccentId
@@ -44,14 +44,14 @@ interface Store extends Settings {
   setQuickSaveShareListId: (id: string) => void
 }
 
-const themes: Settings['theme'][] = [null, 'light', 'dark', 'amoled']
+const themes: Settings['theme'][] = [null, 'light', 'dark']
 
 export const settings$: Observable<Store> = observable<Store>({
   theme: null,
   fontScale: 1,
   fontFamily: 'system',
   accent: DEFAULT_ACCENT,
-  language: null,
+  language: 'en',
   lastSelectedListId: '',
   enabledSearchProviderIds: ['url', 'duckduckgo', 'google'],
   selectedSearchProviderId: 'google',

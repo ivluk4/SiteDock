@@ -11,7 +11,7 @@ import { bookmarks$, type BookmarkRecord } from '@/states/bookmarks'
 import { lists$ } from '@/states/lists'
 import { settings$ } from '@/states/settings'
 import { type NouMenuItem, NouMenu } from '@/components/menu/NouMenu'
-import { shareBookmarkImage, ui$ } from '@/states/ui'
+import { ui$ } from '@/states/ui'
 import { BookmarkActionsMenu } from '@/components/bookmark/BookmarkActionsMenu'
 import { Favicon } from '@/components/bookmark/Favicon'
 import { ListChip } from '@/components/list/ListChip'
@@ -108,7 +108,6 @@ const BookmarkItem = memo(({
         onEdit={() => onEdit(bookmark)}
         onCopyUrl={() => onCopyUrl(bookmark)}
         onShare={() => onShare(bookmark)}
-        onShareImage={shareBookmarkImage(bookmark)}
         onDelete={() => onDelete(bookmark)}
         trigger={
           <View className="h-8 w-8 items-center justify-center rounded-full bg-muted">
