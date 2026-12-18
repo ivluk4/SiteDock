@@ -84,16 +84,16 @@ export const ManageListsSheet: React.FC = () => {
         ref={scrollRef}
         showsVerticalScrollIndicator={false}
         className="flex-1"
-        contentContainerClassName="gap-8"
+        contentContainerClassName="gap-6"
         contentContainerStyle={{ paddingBottom: insets.bottom + 16 }}
         onScroll={handleScroll}
         scrollEventThrottle={16}
       >
-        <View className="gap-4">
+        <View className="gap-3">
           <SortableList
             items={visibleLists}
-            itemHeight={64}
-            gap={12}
+            itemHeight={50}
+            gap={8}
             onReorder={handleReorder}
             dragHandleOnly
             renderItem={(list, isDragging, dragGesture) => (
@@ -102,7 +102,7 @@ export const ManageListsSheet: React.FC = () => {
                 className={isDragging ? 'opacity-50' : ''}
                 left={
                   <GestureDetector gesture={dragGesture}>
-                    <View className="mr-1 items-center justify-center p-2">
+                    <View className="mr-0.5 items-center justify-center p-1.5">
                       <AppIcon name="drag-handle" size={20} color={themeColors.contentMuted} />
                     </View>
                   </GestureDetector>
@@ -127,7 +127,7 @@ export const ManageListsSheet: React.FC = () => {
                       },
                     ]}
                     trigger={
-                      <View className="rounded-full bg-muted p-2">
+                      <View className="rounded-full bg-muted p-1.5">
                         <AppIcon name="more-vert" size={20} color={themeColors.contentMuted} />
                       </View>
                     }
@@ -139,9 +139,9 @@ export const ManageListsSheet: React.FC = () => {
         </View>
 
         {inactiveLists.length ? (
-          <View className="gap-4">
+          <View className="gap-3">
             <SectionLabel title={t('lists.hidden')} />
-            <View className="gap-3">
+            <View className="gap-2">
               {inactiveLists.map((list) => (
                 <ManageRow
                   key={list.id}
@@ -166,7 +166,7 @@ export const ManageListsSheet: React.FC = () => {
                         },
                       ]}
                       trigger={
-                        <View className="rounded-full bg-muted p-2">
+                        <View className="rounded-full bg-muted p-1.5">
                           <AppIcon name="more-vert" size={20} color={themeColors.contentMuted} />
                         </View>
                       }

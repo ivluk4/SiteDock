@@ -14,7 +14,6 @@ export interface SettingsActions {
   busyAction: SettingsBusyAction
   onImportBookmarks: () => void
   onExportBookmarks: (format: BookmarkTransferFormat, target?: BookmarkExportTarget) => void
-  onOpenAbout: () => void
 }
 
 const EXPORT_ROWS = [

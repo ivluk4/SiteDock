@@ -1,18 +1,7 @@
 import { Pressable, View } from 'react-native'
 import { NoriText } from '@/components/common/NoriText'
 import { AppIcon, type AppIconName } from '@/components/common/AppIcon'
-import { useTranslation } from 'react-i18next'
-import { useThemeColors, type ThemeColors } from '@/lib/theme'
-import type { SettingsActions } from '@/components/sheet/SettingsSheetSections'
-
-const SectionCard: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
-  <View className="gap-3">
-    <NoriText className="px-1 text-xs uppercase tracking-[0.18em] text-content-subtle">{title}</NoriText>
-    <View className="overflow-hidden rounded-2xl bg-surface">
-      {children}
-    </View>
-  </View>
-)
+import { type ThemeColors } from '@/lib/theme'
 
 export const AboutRow: React.FC<{
   icon: AppIconName
@@ -47,45 +36,5 @@ export const AboutRow: React.FC<{
     <Pressable onPress={onPress} className="active:opacity-70">
       {content}
     </Pressable>
-  )
-}
-
-export const SettingsAboutPage: React.FC<{ appVersion: string }> = ({
-  appVersion,
-}) => {
-  const { t } = useTranslation()
-  const themeColors = useThemeColors()
-
-  return (
-    <View className="overflow-hidden rounded-2xl bg-surface">
-      <AboutRow
-        icon="info-outline"
-        title="SiteDock"
-        detail={`v${appVersion}`}
-        themeColors={themeColors}
-        isLast
-      />
-    </View>
-  )
-}
-
-export const AboutSettingsSection: React.FC<{ appVersion: string; actions: SettingsActions }> = ({
-  appVersion,
-  actions,
-}) => {
-  const { t } = useTranslation()
-  const themeColors = useThemeColors()
-
-  return (
-    <SectionCard title={t('settings.about.label')}>
-      <AboutRow
-        icon="info-outline"
-        title={t('settings.about.label')}
-        detail={`v${appVersion}`}
-        onPress={actions.onOpenAbout}
-        themeColors={themeColors}
-        isLast
-      />
-    </SectionCard>
   )
 }

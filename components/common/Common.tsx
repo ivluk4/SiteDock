@@ -91,7 +91,7 @@ export const ManageRow: React.FC<{
   className?: string
 }> = ({ title, subtitle, left, actions, onPress, className }) => {
   return (
-    <View className={`flex-row items-center gap-3 rounded-xl border border-line bg-surface px-4 py-3 ${className}`}>
+    <View className={`flex-row items-center gap-3 rounded-xl border border-line bg-surface px-3.5 py-2 ${className}`}>
       <Pressable onPress={onPress} disabled={!onPress} className="flex-1 flex-row items-center gap-3">
         {left}
         <View className="flex-1">

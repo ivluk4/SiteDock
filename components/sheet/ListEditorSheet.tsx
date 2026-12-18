@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { useValue } from '@legendapp/state/react'
 import { Pressable, View } from 'react-native'
 import { NoriText, NoriTextInput } from '@/components/common/NoriText'
@@ -16,6 +17,11 @@ export const ListEditorSheet: React.FC = () => {
   const themeColors = useThemeColors()
   const editor = useValue(ui$.listEditor)
   const lists = useValue(lists$.lists)
+  const [nameError, setNameError] = useState('')
+
+  useEffect(() => {
+    setNameError('')
+  }, [editor?.id, editor?.name])
 
   if (!editor) {
     return null
@@ -32,7 +38,7 @@ export const ListEditorSheet: React.FC = () => {
 
   const saveList = () => {
     if (!editor.name.trim()) {
-      showToast(t('lists.enterName'))
+      setNameError(t('lists.enterName'))
       return
     }
 
@@ -43,7 +49,6 @@ export const ListEditorSheet: React.FC = () => {
     } else {
       const id = lists$.addList(editor.name)
       if (id) {
-        lists$.setBookmarkSortOrder(id, sortOrder)
         settings$.setLastSelectedListId(id)
         showToast(t('lists.created'))
       }
@@ -60,28 +65,39 @@ export const ListEditorSheet: React.FC = () => {
         <NoriText className="text-xl font-semibold text-content">
           {editor.id ? t('lists.edit') : t('lists.new')}
         </NoriText>
-        <NoriTextInput
-          autoFocus={!editor.id}
-          value={editor.name}
-          onChangeText={(value) => ui$.listEditor.set({ ...editor, name: value })}
-          onSubmitEditing={saveList}
-          placeholder={t('lists.name')}
-          placeholderTextColor={themeColors.contentSubtle}
-          className="rounded-xl border border-line bg-surface px-4 py-4 text-content"
-        />
-        <View className="gap-2">
-          <NoriText className="text-sm font-medium text-content">{t('lists.sortOrder')}</NoriText>
-          <NouMenu
-            accessibilityLabel={t('lists.sortOrder')}
-            items={sortOptions.map(({ order, label }) => ({
-              label,
-              selected: sortOrder === order,
-              handler: () => ui$.listEditor.set({ ...editor, sortOrder: order }),
-            }))}
-            triggerClassName="rounded-xl border border-line bg-surface px-4 py-4"
-            trigger={<NoriText className="text-content">{sortOptions.find((option) => option.order === sortOrder)?.label}</NoriText>}
+        <View>
+          <NoriTextInput
+            autoFocus={!editor.id}
+            value={editor.name}
+            onChangeText={(value) => ui$.listEditor.set({ ...editor, name: value })}
+            onSubmitEditing={saveList}
+            placeholder={t('lists.name')}
+            placeholderTextColor={themeColors.contentSubtle}
+            className={`rounded-xl border bg-surface px-4 py-4 text-content ${
+              nameError ? 'border-danger-500 dark:border-danger-400' : 'border-line'
+            }`}
           />
+          {nameError ? (
+            <NoriText className="mt-1.5 text-xs text-danger-600 dark:text-danger-400">
+              {nameError}
+            </NoriText>
+          ) : null}
         </View>
+        {editor.id ? (
+          <View className="gap-2">
+            <NoriText className="text-sm font-medium text-content">{t('lists.sortOrder')}</NoriText>
+            <NouMenu
+              accessibilityLabel={t('lists.sortOrder')}
+              items={sortOptions.map(({ order, label }) => ({
+                label,
+                selected: sortOrder === order,
+                handler: () => ui$.listEditor.set({ ...editor, sortOrder: order }),
+              }))}
+              triggerClassName="rounded-xl border border-line bg-surface px-4 py-4"
+              trigger={<NoriText className="text-content">{sortOptions.find((option) => option.order === sortOrder)?.label}</NoriText>}
+            />
+          </View>
+        ) : null}
         <View className="flex-row justify-end gap-3">
           <Pressable onPress={onClose} className="rounded-lg px-5 py-3 bg-muted active:bg-muted-strong">
             <NoriText className="text-content">{t('lists.cancel')}</NoriText>

@@ -32,7 +32,9 @@ const getHostLabel = (url: string) => {
 }
 
 // Shared by every text field so they stay the same height.
-const INPUT_CLASS = 'rounded-lg border border-line bg-surface px-4 py-3 text-content'
+const INPUT_BASE_CLASS = 'rounded-lg border bg-surface px-4 py-3 text-content'
+const INPUT_CLASS = `${INPUT_BASE_CLASS} border-line`
+const INPUT_ERROR_CLASS = `${INPUT_BASE_CLASS} border-danger-500 dark:border-danger-400`
 
 export const BookmarkEditorSheet: React.FC = () => {
   const { t, i18n } = useTranslation()
@@ -59,12 +61,16 @@ export const BookmarkEditorSheet: React.FC = () => {
   const [metadataLoading, setMetadataLoading] = useState(false)
   const [previewLoading, setPreviewLoading] = useState(false)
   const [previewError, setPreviewError] = useState('')
+  const [urlError, setUrlError] = useState('')
   const defaultImageSource = useValue(settings$.previewImageSource)
   const previewMode = false
   useEffect(() => {
     if (editor?.url) return retainEditorPreview(editor.url)
   }, [editor?.url])
-  useEffect(() => { setPreviewError('') }, [editor?.id, editor?.url])
+  useEffect(() => {
+    setPreviewError('')
+    setUrlError('')
+  }, [editor?.id, editor?.url])
   // Folded at first, as most bookmarks never need their image changed, then left as it was last
   // set: someone who edits images on every bookmark should not have to unfold it each time.
   const previewOpen = useValue(settings$.editorPreviewOpen)
@@ -102,7 +108,7 @@ export const BookmarkEditorSheet: React.FC = () => {
     try {
       url = parseHttpUrl(editor.url)
     } catch {
-      showToast(t('bookmarks.invalidUrl'))
+      setUrlError(t('bookmarks.invalidUrl'))
       return
     }
 
@@ -191,17 +197,24 @@ export const BookmarkEditorSheet: React.FC = () => {
           {editor.id ? t('bookmarks.edit') : t('bookmarks.add')}
         </NoriText>
         <View className="gap-3">
-          <NoriTextInput
-            autoFocus={!editor.id}
-            value={editor.url}
-            onChangeText={(value) => ui$.bookmarkEditor.set({ ...editor, url: value })}
-            autoCapitalize="none"
-            autoCorrect={false}
-            keyboardType="url"
-            placeholder={t('bookmarks.url')}
-            placeholderTextColor={themeColors.contentSubtle}
-            className={INPUT_CLASS}
-          />
+          <View>
+            <NoriTextInput
+              autoFocus={!editor.id}
+              value={editor.url}
+              onChangeText={(value) => ui$.bookmarkEditor.set({ ...editor, url: value })}
+              autoCapitalize="none"
+              autoCorrect={false}
+              keyboardType="url"
+              placeholder={t('bookmarks.url')}
+              placeholderTextColor={themeColors.contentSubtle}
+              className={urlError ? INPUT_ERROR_CLASS : INPUT_CLASS}
+            />
+            {urlError ? (
+              <NoriText className="mt-1.5 text-xs text-danger-600 dark:text-danger-400">
+                {urlError}
+              </NoriText>
+            ) : null}
+          </View>
           <NoriTextInput
             value={editor.title}
             onChangeText={(value) => ui$.bookmarkEditor.set({ ...editor, title: value })}
