@@ -179,7 +179,36 @@ export function SiteHealthSheet() {
     setFindingBookmarkId(null)
   }
 
+  const clearFindState = (bookmarkId?: string) => {
+    if (bookmarkId) {
+      if (findingBookmarkId === bookmarkId) {
+        findAbortRef.current?.abort()
+        findAbortRef.current = null
+        setFindingBookmarkId(null)
+      }
+      setCandidatesById((prev) => {
+        if (!(bookmarkId in prev)) return prev
+        const next = { ...prev }
+        delete next[bookmarkId]
+        return next
+      })
+      setFindCompletedIds((prev) => {
+        if (!(bookmarkId in prev)) return prev
+        const next = { ...prev }
+        delete next[bookmarkId]
+        return next
+      })
+      return
+    }
+    findAbortRef.current?.abort()
+    findAbortRef.current = null
+    setFindingBookmarkId(null)
+    setCandidatesById({})
+    setFindCompletedIds({})
+  }
+
   const checkSingleBookmark = async (bookmark: BookmarkRecord, signal?: AbortSignal) => {
+    clearFindState(bookmark.id)
     setResults((prev) => ({
       ...prev,
       [bookmark.id]: { bookmarkId: bookmark.id, url: bookmark.url, status: 'checking', checkedAt: Date.now() },
@@ -229,6 +258,7 @@ export function SiteHealthSheet() {
 
     const controller = new AbortController()
     scanAbortRef.current = controller
+    clearFindState()
     setIsScanningAll(true)
     setScanProgress({ done: 0, total: queue.length })
 
@@ -276,16 +306,17 @@ export function SiteHealthSheet() {
     setFindCompletedIds((prev) => ({ ...prev, [bookmark.id]: false }))
 
     await findReplacementDomains(bookmark.url, {
+      originalTitle: bookmark.title,
       customTlds: customTlds || [],
       signal: controller.signal,
       onProgress: (done, total) => {
         if (!controller.signal.aborted) setFindProgress({ done, total })
       },
-      onCandidate: (candidate) => {
+      onCandidatesChange: (candidates) => {
         if (controller.signal.aborted) return
         setCandidatesById((prev) => ({
           ...prev,
-          [bookmark.id]: [...(prev[bookmark.id] || []), candidate],
+          [bookmark.id]: candidates,
         }))
       },
     })
@@ -313,21 +344,8 @@ export function SiteHealthSheet() {
 
   const applyOverwriteUrl = (bookmark: BookmarkRecord, newUrl: string) => {
     const cleaned = cleanTrackingParams(newUrl)
-    if (findingBookmarkId === bookmark.id) {
-      findAbortRef.current?.abort()
-      setFindingBookmarkId(null)
-    }
+    clearFindState(bookmark.id)
     bookmarks$.update(bookmark.id, { url: cleaned })
-    setCandidatesById((prev) => {
-      const next = { ...prev }
-      delete next[bookmark.id]
-      return next
-    })
-    setFindCompletedIds((prev) => {
-      const next = { ...prev }
-      delete next[bookmark.id]
-      return next
-    })
     setResults((prev) => ({
       ...prev,
       [bookmark.id]: {
@@ -355,6 +373,7 @@ export function SiteHealthSheet() {
     })
     if (!ok) return
     const snapshot = { ...bookmark }
+    clearFindState(snapshot.id)
     bookmarks$.removeMany([snapshot.id])
     showSnackbar(
       t('siteHealth.deletedMessage', { count: 1 }),
@@ -651,31 +670,31 @@ export function SiteHealthSheet() {
                       {candidates.length > 0 ? (
                         <View className="gap-2 border-t border-line pt-2.5">
                           {candidates.map((cand) => (
-                            <View key={cand.url} className="gap-2 rounded-lg bg-well p-3">
-                              <Pressable onPress={() => void openUrl(cand.url)} className="active:opacity-70">
+                            <View key={cand.url} className="flex-row items-center gap-2 rounded-lg bg-well px-3 py-2">
+                              <Pressable onPress={() => void openUrl(cand.url)} className="flex-1 active:opacity-70">
                                 <NoriText className="text-xs font-semibold text-accent-700 dark:text-accent-300" numberOfLines={1}>
                                   {cand.url}
                                 </NoriText>
-                                <NoriText className="mt-0.5 text-xs text-content-subtle" numberOfLines={1}>
-                                  HTTP {cand.httpStatus}
-                                  {cand.blockedSuspect ? ` · ${t('siteHealth.statusSuspect')}` : ''}
-                                  {cand.title ? ` · ${cand.title}` : ''}
-                                </NoriText>
                               </Pressable>
-                              <View className="flex-row gap-2">
+                              <View className="flex-row items-center gap-1.5">
                                 <Pressable
                                   onPress={() => void openUrl(cand.url)}
-                                  className="rounded-lg border border-line bg-surface px-3 py-1 active:bg-muted"
+                                  accessibilityLabel={t('siteHealth.openTest')}
+                                  className="h-7 w-7 items-center justify-center rounded-full border border-line bg-surface active:bg-muted"
                                 >
-                                  <NoriText className="text-xs font-medium text-content">{t('siteHealth.openTest')}</NoriText>
+                                  <AppIcon name="open-in-browser" size={14} color={themeColors.contentMuted} />
                                 </Pressable>
                                 <Pressable
                                   onPress={() => handleOverwriteUrl(bookmark, cand.url)}
                                   disabled={applyingId === bookmark.id}
-                                  className="items-center justify-center rounded-lg bg-accent-fill px-3 py-1 active:bg-accent-fill-pressed"
+                                  accessibilityLabel={t('siteHealth.applyUrl')}
+                                  className="h-7 w-7 items-center justify-center rounded-full bg-accent-fill active:bg-accent-fill-pressed"
                                 >
-                                  {applyingId === bookmark.id ? <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' }}><ActivityIndicator size="small" color="#fff" style={{ transform: [{ scale: 0.6 }] }} /></View> : null}
-                                  <NoriText className={applyingId === bookmark.id ? 'text-xs font-medium text-accent-on opacity-0' : 'text-xs font-medium text-accent-on'}>{t('siteHealth.applyUrl')}</NoriText>
+                                  {applyingId === bookmark.id ? (
+                                    <ActivityIndicator size="small" color={themeColors.onAccent} style={{ transform: [{ scale: 0.65 }] }} />
+                                  ) : (
+                                    <AppIcon name="check" size={14} color={themeColors.onAccent} />
+                                  )}
                                 </Pressable>
                               </View>
                             </View>

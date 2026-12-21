@@ -21,6 +21,7 @@ export interface DomainCandidate {
   httpStatus: number
   title?: string
   blockedSuspect?: boolean
+  score?: number
 }
 
 export interface ParsedDomainParts {
@@ -91,6 +92,21 @@ const PARKING_KEYWORDS = [
   'bodis',
   'hugedomains',
   'namecheap parking',
+  'coming soon',
+  'under construction',
+  'page not found',
+  '404 not found',
+  '403 forbidden',
+  'access denied',
+  'account suspended',
+  'default web site page',
+  'index of /',
+  'domain is available',
+  'register this domain',
+  ' for sale',
+  'spaceship.com',
+  'sayt sotiladi',
+  'сайт прода',
 ]
 
 function isIpOrLocalhost(host: string): boolean {
@@ -236,10 +252,8 @@ export function getCandidateTlds(currentTld: string, customTlds: string[] = []):
   return result
 }
 
-export function extractHtmlTitle(html: string): string | undefined {
-  const match = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)
-  if (!match) return undefined
-  const decoded = match[1]
+function decodeHtmlEntities(raw: string): string {
+  return raw
     .replace(/\s+/g, ' ')
     .replace(/&amp;/gi, '&')
     .replace(/&lt;/gi, '<')
@@ -247,6 +261,12 @@ export function extractHtmlTitle(html: string): string | undefined {
     .replace(/&quot;/gi, '"')
     .replace(/&#39;/gi, "'")
     .trim()
+}
+
+export function extractHtmlTitle(html: string): string | undefined {
+  const match = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)
+  if (!match) return undefined
+  const decoded = decodeHtmlEntities(match[1])
   return decoded || undefined
 }
 
@@ -297,10 +317,10 @@ export async function runWithConcurrency<T>(
   await Promise.all(runners)
 }
 
-async function readTextSnippet(response: Response): Promise<string> {
+async function readTextSnippet(response: Response, limit = 32768): Promise<string> {
   try {
     const text = await response.text()
-    return text.slice(0, 16384)
+    return text.slice(0, limit)
   } catch {
     return ''
   }
@@ -329,6 +349,11 @@ async function safeFetchProbe(
   }
 }
 
+function isAbortError(err: unknown): boolean {
+  const message = err instanceof Error ? err.message : ''
+  return (err instanceof Error && err.name === 'AbortError') || message === 'request_cancelled'
+}
+
 export async function checkSiteStatus(
   bookmarkId: string,
   rawUrl: string,
@@ -353,15 +378,25 @@ export async function checkSiteStatus(
   }
 
   try {
-    let response = await safeFetchProbe(
-      url,
-      { method: 'HEAD', headers, redirect: 'follow', signal: options.signal },
-      timeoutMs,
-    )
+    let response: Response | null = null
+    try {
+      response = await safeFetchProbe(
+        url,
+        { method: 'HEAD', headers, redirect: 'follow', signal: options.signal },
+        timeoutMs,
+      )
+    } catch (headErr) {
+      if (isAbortError(headErr) || options.signal?.aborted) {
+        throw headErr
+      }
+    }
+
     let html = ''
     let title: string | undefined
 
     if (
+      !response ||
+      response.status < 200 ||
       response.status === 400 ||
       response.status === 403 ||
       response.status === 404 ||
@@ -406,7 +441,7 @@ export async function checkSiteStatus(
       }
     }
 
-    if (response.status >= 200 && response.status < 400) {
+    if (response.status >= 100 && response.status < 400) {
       const rawFinalUrl = response.url ? cleanTrackingParams(response.url) : url
       try {
         const origHost = stripMobileHost(normalizeHost(new URL(url).hostname))
@@ -448,103 +483,403 @@ export async function checkSiteStatus(
     }
   } catch (err) {
     const message = err instanceof Error ? err.message : 'network_error'
-    const isAbort = (err instanceof Error && err.name === 'AbortError') || message === 'request_cancelled'
     return {
       bookmarkId,
       url,
       status: 'dead',
-      error: isAbort ? 'timeout_or_aborted' : message,
+      error: isAbortError(err) ? 'timeout_or_aborted' : message,
       checkedAt,
     }
+  }
+}
+
+const stripWwwSubdomain = (sub: string) => (sub === 'www' ? '' : sub.replace(/^www\./, ''))
+
+const COMMON_PRIMARY_TLDS = new Set([
+  'com', 'org', 'net', 'io', 'dev', 'app', 'ai', 'co', 'me', 'vn', 'com.vn', 'tv', 'gg', 'cc',
+])
+
+const STOP_TOKENS = new Set([
+  'home', 'index', 'official', 'site', 'web', 'app', 'login', 'page', 'portal',
+  'sai', 'đuôi', 'duoi', 'trang', 'chủ', 'chu', 'chính', 'chinh', 'mới', 'moi',
+])
+
+const SEARCH_EXCLUDED_HOSTS = new Set([
+  'bing.com', 'microsoft.com', 'google.com', 'duckduckgo.com', 'yahoo.com',
+  'wikipedia.org', 'en.wikipedia.org', 'vi.wikipedia.org',
+  'facebook.com', 'youtube.com', 'instagram.com', 'linkedin.com', 'reddit.com',
+  'github.com', 'play.google.com', 'apps.apple.com', 'apple.com',
+])
+
+function extractMetaContent(html: string, names: string[]): string | undefined {
+  for (const name of names) {
+    const patternA = new RegExp(`<meta[^>]+(?:property|name)=["']${name}["'][^>]+content=["']([^"']+)["']`, 'i')
+    const patternB = new RegExp(`<meta[^>]+content=["']([^"']+)["'][^>]+(?:property|name)=["']${name}["']`, 'i')
+    const raw = (html.match(patternA) || html.match(patternB))?.[1]?.trim()
+    if (raw) return decodeHtmlEntities(raw).slice(0, 160)
+  }
+  return undefined
+}
+
+function extractCanonicalUrl(html: string): string | undefined {
+  const match =
+    html.match(/<link[^>]+rel=["']canonical["'][^>]+href=["']([^"']+)["']/i) ||
+    html.match(/<link[^>]+href=["']([^"']+)["'][^>]+rel=["']canonical["']/i)
+  const href = match?.[1]?.trim()
+  if (!href) return undefined
+  try {
+    const parsed = new URL(href)
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? parsed.toString() : undefined
+  } catch {
+    return undefined
+  }
+}
+
+function tokenizeLabel(text?: string): string[] {
+  if (!text) return []
+  return text
+    .toLowerCase()
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter((token) => token.length >= 2 && !STOP_TOKENS.has(token))
+}
+
+interface InternalCandidate extends DomainCandidate {
+  redirectHits: number
+  siteName?: string
+  description?: string
+  fromSearch?: boolean
+}
+
+function scoreCandidate(
+  candidate: InternalCandidate,
+  domainStem: string,
+  originalTitle: string | undefined,
+  customTlds: Set<string>,
+): { score: number; titleMatched: boolean } {
+  let score = 0
+  const candText = `${candidate.title || ''} ${candidate.siteName || ''} ${candidate.description || ''}`.toLowerCase()
+  const origTokens = tokenizeLabel(originalTitle)
+  let titleMatched = false
+
+  if (origTokens.length > 0 && candText.trim()) {
+    const matched = origTokens.filter((token) => candText.includes(token))
+    if (matched.length > 0) {
+      titleMatched = true
+      score += 40 + matched.length * 15
+    }
+  }
+
+  if (domainStem.length >= 3 && candText.includes(domainStem.toLowerCase())) {
+    score += 20
+  }
+
+  if (candidate.title?.trim()) {
+    score += 15
+  } else if (!candidate.blockedSuspect) {
+    score -= 20
+  }
+
+  if (candidate.httpStatus >= 200 && candidate.httpStatus < 300) {
+    score += 10
+  } else if (candidate.blockedSuspect) {
+    score += COMMON_PRIMARY_TLDS.has(candidate.tld) ? 5 : -5
+  }
+
+  if (customTlds.has(candidate.tld)) {
+    score += 15
+  } else if (COMMON_PRIMARY_TLDS.has(candidate.tld)) {
+    score += 10
+  }
+
+  if (candidate.redirectHits > 1) {
+    score += Math.min((candidate.redirectHits - 1) * 10, 30)
+  }
+
+  if (candidate.fromSearch && !titleMatched) {
+    score -= 25
+  }
+
+  return { score, titleMatched }
+}
+
+function selectTopCandidates(
+  entries: InternalCandidate[],
+  domainStem: string,
+  originalTitle: string | undefined,
+  customTlds: Set<string>,
+): { candidates: DomainCandidate[]; topScore: number } {
+  const scored = entries
+    .map((entry) => {
+      const { score, titleMatched } = scoreCandidate(entry, domainStem, originalTitle, customTlds)
+      return { ...entry, score, titleMatched }
+    })
+    .filter((entry) => {
+      // Short 1-2 char stems (e.g. "x.com") collide with unrelated sites on other TLDs;
+      // only keep them if their page metadata actually matches the bookmark title.
+      if (domainStem.length <= 2 && tokenizeLabel(originalTitle).length > 0 && !entry.titleMatched) {
+        return false
+      }
+      if (entry.fromSearch && !entry.titleMatched) {
+        return false
+      }
+      return true
+    })
+    .sort((a, b) => (b.score ?? 0) - (a.score ?? 0))
+
+  if (scored.length === 0) return { candidates: [], topScore: 0 }
+
+  const topScore = scored[0].score ?? 0
+  const filtered =
+    topScore >= 60
+      ? scored.filter((item) => (item.score ?? 0) >= 55).slice(0, 3)
+      : scored
+          .filter((item) => (item.score ?? 0) >= 0 || !scored.some((x) => (x.score ?? 0) >= 0))
+          .slice(0, 5)
+
+  return {
+    candidates: filtered.map(({ redirectHits: _r, siteName: _s, description: _d, fromSearch: _f, titleMatched: _t, ...cand }) => cand),
+    topScore,
+  }
+}
+
+async function fetchSearchCandidateUrls(
+  query: string,
+  headers: Record<string, string>,
+  timeoutMs: number,
+  signal?: AbortSignal,
+): Promise<string[]> {
+  if (!query.trim()) return []
+  try {
+    const res = await safeFetchProbe(
+      `https://www.bing.com/search?q=${encodeURIComponent(query)}`,
+      { method: 'GET', headers, redirect: 'follow', signal },
+      timeoutMs,
+    )
+    if (res.status < 200 || res.status >= 400) return []
+    const html = await readTextSnippet(res, 131072)
+    const matches = html.match(/https?:\/\/[a-z0-9.-]+\.[a-z]{2,}(?:\/[^\s"'<>]*)?/gi) || []
+    const origins: string[] = []
+    const seenHosts = new Set<string>()
+    for (const raw of matches) {
+      try {
+        const parsed = new URL(raw)
+        const host = normalizeHost(parsed.hostname)
+        if (!host || seenHosts.has(host)) continue
+        if (SEARCH_EXCLUDED_HOSTS.has(host) || [...SEARCH_EXCLUDED_HOSTS].some((ex) => host.endsWith(`.${ex}`))) {
+          continue
+        }
+        seenHosts.add(host)
+        origins.push(`${parsed.protocol}//${parsed.host}`)
+        if (origins.length >= 4) break
+      } catch {
+        // Ignore malformed URLs
+      }
+    }
+    return origins
+  } catch {
+    return []
   }
 }
 
 export async function findReplacementDomains(
   rawUrl: string,
   options: {
+    originalTitle?: string
     customTlds?: string[]
     concurrency?: number
     timeoutMs?: number
     signal?: AbortSignal
     onCandidate?: (candidate: DomainCandidate) => void
+    onCandidatesChange?: (candidates: DomainCandidate[]) => void
     onProgress?: (checked: number, total: number) => void
   } = {},
 ): Promise<DomainCandidate[]> {
   const parts = parseDomainParts(rawUrl)
   if (!parts) return []
 
-  const tlds = getCandidateTlds(parts.tld, options.customTlds)
-  const total = tlds.length
-  const candidates: DomainCandidate[] = []
+  const allTlds = getCandidateTlds(parts.tld, options.customTlds)
+  const customTldSet = new Set((options.customTlds || []).map((t) => t.toLowerCase()))
+  const phase1Tlds = allTlds.filter((t) => customTldSet.has(t) || COMMON_PRIMARY_TLDS.has(t))
+  const phase2Tlds = allTlds.filter((t) => !customTldSet.has(t) && !COMMON_PRIMARY_TLDS.has(t))
+
+  const total = allTlds.length
+  const origKey = canonicalizeUrlForDuplicate(rawUrl)
+  const candidatesByKey = new Map<string, InternalCandidate>()
   let checked = 0
 
   const headers: Record<string, string> = {
     'User-Agent': getUserAgent('android'),
     Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
   }
-  const probeTimeout = options.timeoutMs ?? 2500
+  const probeTimeout = options.timeoutMs ?? 4000
 
-  await runWithConcurrency(
-    tlds,
-    options.concurrency ?? 15,
-    async (tld) => {
-      const subPrefix = parts.subdomain ? `${parts.subdomain}.` : ''
-      const candidateUrl = `https://${subPrefix}${parts.domainStem}.${tld}${parts.port}`
-      try {
-        // Fast HEAD probe first; only fetch body snippet if the host actually responds.
-        let response = await safeFetchProbe(
-          candidateUrl,
-          { method: 'HEAD', headers, redirect: 'follow', signal: options.signal },
-          probeTimeout,
-        )
-        const shouldInspectBody =
-          (response.status >= 200 && response.status < 400) ||
-          response.status === 403 ||
-          response.status === 405 ||
-          response.status === 503
+  const probeTarget = async (candidateUrl: string, fallbackTld: string, fromSearch: boolean, directGet = false) => {
+    try {
+      let response: Response | null = null
+      let shouldInspectBody = directGet
 
-        if (shouldInspectBody) {
+      if (!directGet) {
+        try {
           response = await safeFetchProbe(
             candidateUrl,
-            {
-              method: 'GET',
-              headers: { ...headers, Range: 'bytes=0-8192' },
-              redirect: 'follow',
-              signal: options.signal,
-            },
+            { method: 'HEAD', headers, redirect: 'follow', signal: options.signal },
             probeTimeout,
           )
-          const html = await readTextSnippet(response)
-          const title = extractHtmlTitle(html)
-          const blocked = isCloudflareChallenge(response.status, response.headers, title, html)
+          shouldInspectBody =
+            (response.status >= 100 && response.status < 400) ||
+            response.status === 403 ||
+            response.status === 405 ||
+            response.status === 429 ||
+            response.status === 503
+        } catch (headErr) {
+          if (isAbortError(headErr) || options.signal?.aborted) {
+            return
+          }
+          shouldInspectBody = true
+        }
+      }
 
-          if ((response.status >= 200 && response.status < 400) || blocked) {
-            if (!isParkingPage(title, html)) {
-              const resolvedSource = response.url || candidateUrl
+      if (shouldInspectBody) {
+        response = await safeFetchProbe(
+          candidateUrl,
+          {
+            method: 'GET',
+            headers: { ...headers, Range: 'bytes=0-32768' },
+            redirect: 'follow',
+            signal: options.signal,
+          },
+          probeTimeout,
+        )
+        const html = await readTextSnippet(response, 32768)
+        const title = extractHtmlTitle(html) || extractMetaContent(html, ['og:title'])
+        const blocked =
+          isCloudflareChallenge(response.status, response.headers, title, html) ||
+          response.status === 403 ||
+          response.status === 429 ||
+          response.status === 503
+
+        if ((response.status >= 100 && response.status < 400) || blocked) {
+          if (!isParkingPage(title, html)) {
+            const canonicalUrl = extractCanonicalUrl(html)
+            const resolvedSource = canonicalUrl || response.url || candidateUrl
+            const resolvedParts = parseDomainParts(resolvedSource)
+            const sameStem = resolvedParts?.domainStem.toLowerCase() === parts.domainStem.toLowerCase()
+            const sameSubdomain =
+              resolvedParts != null &&
+              stripWwwSubdomain(resolvedParts.subdomain) === stripWwwSubdomain(parts.subdomain)
+
+            if (resolvedParts && (fromSearch || (sameStem && sameSubdomain))) {
               const domainPreservedUrl = replaceUrlDomain(rawUrl, resolvedSource)
-              const found: DomainCandidate = {
-                url: domainPreservedUrl,
-                tld,
-                httpStatus: response.status,
-                title,
-                blockedSuspect: blocked,
+              const dedupeKey = canonicalizeUrlForDuplicate(domainPreservedUrl)
+              if (dedupeKey !== origKey) {
+                const existing = candidatesByKey.get(dedupeKey)
+                const siteName = extractMetaContent(html, ['og:site_name', 'application-name'])
+                const description = extractMetaContent(html, ['description', 'og:description'])
+                if (existing) {
+                  existing.redirectHits += 1
+                  if (!existing.title && title) existing.title = title
+                  if (!existing.siteName && siteName) existing.siteName = siteName
+                  if (!existing.description && description) existing.description = description
+                } else {
+                  const found: InternalCandidate = {
+                    url: domainPreservedUrl,
+                    tld: resolvedParts.tld || fallbackTld,
+                    httpStatus: response.status,
+                    title,
+                    siteName,
+                    description,
+                    blockedSuspect: blocked,
+                    redirectHits: 1,
+                    fromSearch,
+                  }
+                  candidatesByKey.set(dedupeKey, found)
+                  options.onCandidate?.(found)
+                }
+                const { candidates } = selectTopCandidates(
+                  [...candidatesByKey.values()],
+                  parts.domainStem,
+                  options.originalTitle,
+                  customTldSet,
+                )
+                options.onCandidatesChange?.(candidates)
               }
-              candidates.push(found)
-              options.onCandidate?.(found)
             }
           }
         }
-      } catch {
-        // Candidate unreachable or timed out
-      } finally {
-        checked += 1
-        options.onProgress?.(checked, total)
       }
+    } catch {
+      // Candidate unreachable or timed out
+    }
+  }
+
+  const subPrefix = parts.subdomain ? `${parts.subdomain}.` : ''
+  const concurrency = options.concurrency ?? 15
+
+  // Phase 1: probe primary & custom TLDs directly with GET for fast, accurate early-stop.
+  await runWithConcurrency(
+    phase1Tlds,
+    concurrency,
+    async (tld) => {
+      await probeTarget(`https://${subPrefix}${parts.domainStem}.${tld}${parts.port}`, tld, false, true)
+      checked += 1
+      options.onProgress?.(checked, total)
     },
     options.signal,
   )
 
-  return candidates
+  const phase1Result = selectTopCandidates(
+    [...candidatesByKey.values()],
+    parts.domainStem,
+    options.originalTitle,
+    customTldSet,
+  )
+
+  if (phase1Result.topScore >= 65 || options.signal?.aborted) {
+    options.onProgress?.(total, total)
+    return phase1Result.candidates
+  }
+
+  // Phase 2: probe remaining TLDs + web search fallback for full domain rebrands.
+  const searchQuery = tokenizeLabel(options.originalTitle).join(' ') || parts.domainStem
+  const searchUrlsPromise = fetchSearchCandidateUrls(searchQuery, headers, probeTimeout, options.signal)
+
+  await runWithConcurrency(
+    phase2Tlds,
+    concurrency,
+    async (tld) => {
+      await probeTarget(`https://${subPrefix}${parts.domainStem}.${tld}${parts.port}`, tld, false)
+      checked += 1
+      options.onProgress?.(checked, total)
+    },
+    options.signal,
+  )
+
+  const currentAfterTlds = selectTopCandidates(
+    [...candidatesByKey.values()],
+    parts.domainStem,
+    options.originalTitle,
+    customTldSet,
+  )
+
+  if (currentAfterTlds.topScore < 65 && !options.signal?.aborted) {
+    const searchOrigins = await searchUrlsPromise
+    await runWithConcurrency(
+      searchOrigins,
+      Math.min(concurrency, 4),
+      async (origin) => {
+        const parsed = parseDomainParts(origin)
+        await probeTarget(origin, parsed?.tld || '', true)
+      },
+      options.signal,
+    )
+  }
+
+  return selectTopCandidates(
+    [...candidatesByKey.values()],
+    parts.domainStem,
+    options.originalTitle,
+    customTldSet,
+  ).candidates
 }
 
 export function findDuplicateGroups(bookmarks: BookmarkRecord[]): DuplicateGroup[] {
